@@ -917,22 +917,14 @@ body.home .sitefoot{display:flex;justify-content:center;gap:20px;padding:0 16px 
 /* ---------------- Library data (each entry from that company's Form 10-K) ---------------- */
 const LIBRARY = {};   // filled from data/index.json; full entries load from data/companies/TICKER.json when opened
 const FULL = new Set();
-/* PREVIEW ONLY: annual pages moved to a newer 10-K that are not on the main site yet (data/preview/annual) */
-const NEXT = fetch("data/preview/annual/annual_updates.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-async function companyData(t, kind){
-  const n = (await NEXT)[t];
-  if (n && n.status === "updated") { const r = await fetch(`data/preview/annual/${kind}/${encodeURIComponent(t)}.json`, {cache: "no-cache"}); if (r.ok) return r; }
-  return fetch(`data/${kind}/${encodeURIComponent(t)}.json`);
-}
 async function loadIndex(){
   const res = await fetch("data/index.json", {cache: "no-cache"}); if (!res.ok) throw new Error("index");
-  const next = await NEXT;
-  (await res.json()).forEach(c => { const n = next[c.ticker]; LIBRARY[c.ticker] = n && n.status === "updated" ? {...c, fy: n.fy} : c; });
+  (await res.json()).forEach(c => { LIBRARY[c.ticker] = c; });
 }
 const pending = {};
 function loadCompany(t){
   if (FULL.has(t)) return Promise.resolve(LIBRARY[t]);
-  if (!pending[t]) pending[t] = companyData(t, "companies").then(r => { if (!r.ok) throw new Error("company"); return r.json(); })
+  if (!pending[t]) pending[t] = fetch(`data/companies/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("company"); return r.json(); })
     .then(c => { LIBRARY[t] = c; FULL.add(t); return c; }).finally(() => { delete pending[t]; });
   return pending[t];
 }
@@ -942,7 +934,7 @@ function loadCompany(t){
 const QUARTERS = {}, qPending = {};
 function loadQuarters(t){
   if (QUARTERS[t]) return Promise.resolve(QUARTERS[t]);
-  if (!qPending[t]) qPending[t] = companyData(t, "quarters").then(r => { if (!r.ok) throw new Error("quarters"); return r.json(); })
+  if (!qPending[t]) qPending[t] = fetch(`data/quarters/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("quarters"); return r.json(); })
     .then(d => { QUARTERS[t] = d.quarters; return d.quarters; }).finally(() => { delete qPending[t]; });
   return qPending[t];
 }
@@ -2722,7 +2714,7 @@ async function watchFigures(list){
   await Promise.all(list.map(async t => {
     if (!(t in QFIG)) {
       QFIG[t] = null;
-      try { const r = await companyData(t, "quarters"); if (r.ok) {     // companies without quarter tabs have no file
+      try { const r = await fetch(`data/quarters/${encodeURIComponent(t)}.json`); if (r.ok) {     // companies without quarter tabs have no file
         const qs = (await r.json()).quarters, q = qs.slice().sort((a, b) => (a.filedDate || "").localeCompare(b.filedDate || "") || (a.end || "").localeCompare(b.end || "")).pop();
         QFIG[t] = {ticker: t, name: q.name, period: q.fy.toLowerCase().replace(/\s+/g, "-"), m: figuresOf(q)}; } } catch (e) {}
     }
