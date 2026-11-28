@@ -1042,13 +1042,26 @@ function qMoves(c){   /* what moved most, beyond the headline lines: the biggest
     if (["Revenue", "Net income", "Net loss", "Operating income", "Operating loss"].includes(it.label) || /per share/i.test(it.label)) return;
     const cur = it.cur != null ? it.cur : it.qoq ? it.qoq[0] : null, prior = it.prior != null ? it.prior : it.spark && it.spark.length === 5 ? it.spark[0] : null;
     if (cur == null || prior == null || !(Math.abs(prior) > 0)) return;
+    if (/\bEPS\b|per share/i.test(it.label) && !(it.money === "eps" || it.sparkK === "eps")) return;   // a per-share card not marked as one: its series can't be trusted
     const r = cur / prior - 1; if (!isFinite(r)) return;
-    if (!moves.some(x => x.l === it.label)) moves.push({l: it.label, cur, prior, r, sh: it.sparkK === "sh"});
+    if (!moves.some(x => x.l === it.label)) moves.push({l: it.label, cur, prior, r, sh: it.sparkK === "sh", eps: it.money === "eps" || it.sparkK === "eps"});
   }));
   moves.sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
-  const fmt = x => x.sh ? `${Math.round(x.cur).toLocaleString()}M` : m(x.cur);
+  /* per-share amounts in dollars and cents; share counts in millions; a minus sign, not brackets, for negatives */
+  const fmt = (x, v) => x.sh ? `${Math.round(v).toLocaleString()}M` : x.eps ? money(c, v, "eps") : v < 0 ? "−" + m(-v) : m(v);
+  /* between two negative figures "up" and "down" read backwards, so say what happened to the outflow, deficit or loss */
+  const change = x => {
+    if (x.cur < 0 && x.prior < 0) {
+      const what = /cash flow/i.test(x.l) ? "outflow" : /equity/i.test(x.l) ? "deficit" : /^gross profit/i.test(x.l) ? "gross loss"
+        : x.eps || /^(pre-tax|net|operating) (income|loss)/i.test(x.l) ? "loss" : "";
+      if (!what) return "versus";
+      const worse = x.cur < x.prior;
+      return `${what} ${/loss/.test(what) ? (worse ? "widened" : "narrowed") : (worse ? "grew" : "shrank")} from`;
+    }
+    return `${x.r >= 0 ? "up" : "down"} ${x.r >= 1 ? (x.cur / x.prior).toFixed(1) + "× from" : Math.abs(x.r * 100).toFixed(0) + "% from"}`;
+  };
   const stood = moves.filter(x => Math.abs(x.r) >= 0.1 && Math.sign(x.cur) === Math.sign(x.prior)).slice(0, 4)
-    .map(x => `${x.l}: ${fmt(x)}, ${x.r >= 0 ? "up" : "down"} ${x.r >= 1 ? (x.cur / x.prior).toFixed(1) + "× from" : Math.abs(x.r * 100).toFixed(0) + "% from"} ${x.sh ? Math.round(x.prior).toLocaleString() + "M" : m(x.prior)} a year earlier.`);
+    .map(x => `${x.l}: ${fmt(x, x.cur)}, ${change(x)} ${fmt(x, x.prior)} a year earlier.`);
   return stood;
 }
 const evLi = c => e => `<li><b>${esc(mdy(e.d))} · ${esc(evLabel(e))}</b>${e.t ? `<br><span class="ev-q">“${esc(e.t.replace(/^["“]|["”]$/g, ""))}”</span>` : ""} <a href="${esc(evUrl(c, e))}" target="_blank" rel="noopener">${esc(e.f)}</a></li>`;
