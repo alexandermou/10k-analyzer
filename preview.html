@@ -1691,8 +1691,11 @@ function rsCards(c){
          card("strategy", "Strategy", c.strategy, `The ${esc(form)} doesn't set out its strategy in a list we could read.`);
 }
 /* Risk changes (quarter tabs): what the 10-Q adds to the 10-K's risk factors, in the filing's words (build_risk_changes.py) */
-let RISKCHG = null;
-function loadRiskChanges(){ if (!RISKCHG) RISKCHG = fetch("data/risk_changes.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})); return RISKCHG; }
+const RISKCHG = {};   // one small file per company: data/risk/TICKER.json, keyed by each quarter tab's accession
+function loadRiskChanges(t){
+  if (!RISKCHG[t]) RISKCHG[t] = fetch(`data/risk/${encodeURIComponent(t)}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => { delete RISKCHG[t]; return {}; });
+  return RISKCHG[t];
+}
 function riskChangeCard(d){
   const first = d.filings[0], last = d.filings[d.filings.length - 1], base = `${esc(d.base.year)} 10-K`, items = last.items || [];
   const link = f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.form)} filed ${esc(sd(longDate(f.filed)))}</a>`;
@@ -1713,7 +1716,7 @@ function riskChangeCard(d){
 const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]} ${d}, ${y}`; };
 function fillRiskChanges(c){
   const slot = $("#view-infographic .rc-slot"); if (!slot) return;
-  loadRiskChanges().then(all => { const d = (all[c.ticker] || {})[c.accession]; if (d && slot.isConnected) slot.outerHTML = riskChangeCard(d); });
+  loadRiskChanges(c.ticker).then(all => { const d = all[c.accession]; if (d && slot.isConnected) slot.outerHTML = riskChangeCard(d); });
 }
 function renderInfographic(c){
   $("#view-infographic").innerHTML = `<p class="img-note pz">Pinch to zoom for details.</p>
@@ -1797,7 +1800,7 @@ async function makeInfographicBlobOnce(c){
   document.body.appendChild(host); const blobUrls = [];
   try {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    await loadRiskChanges();   // so the risk-changes card is in place before the page is copied into the picture
+    if (c.quarter) await loadRiskChanges(c.ticker);   // so the risk-changes card is in place before the page is copied into the picture
     const n = $("#infoBody").cloneNode(true); n.removeAttribute("id"); n.querySelectorAll(".cx-btn").forEach(x => x.remove());
     if (FULLIG) n.classList.add("ig-full"); if (TALL) n.classList.add("ig-tall"); if (WIDE) n.classList.add("ig-wide");
     n.style.width = (FULLIG ? W : 1160) + "px"; n.style.padding = (FULLIG ? "26px" : "32px"); n.style.background = "#F3F5F8"; n.style.boxSizing = "content-box";
