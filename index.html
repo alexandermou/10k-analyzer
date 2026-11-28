@@ -1042,13 +1042,26 @@ function qMoves(c){   /* what moved most, beyond the headline lines: the biggest
     if (["Revenue", "Net income", "Net loss", "Operating income", "Operating loss"].includes(it.label) || /per share/i.test(it.label)) return;
     const cur = it.cur != null ? it.cur : it.qoq ? it.qoq[0] : null, prior = it.prior != null ? it.prior : it.spark && it.spark.length === 5 ? it.spark[0] : null;
     if (cur == null || prior == null || !(Math.abs(prior) > 0)) return;
+    if (/\bEPS\b|per share/i.test(it.label) && !(it.money === "eps" || it.sparkK === "eps")) return;   // a per-share card not marked as one: its series can't be trusted
     const r = cur / prior - 1; if (!isFinite(r)) return;
-    if (!moves.some(x => x.l === it.label)) moves.push({l: it.label, cur, prior, r, sh: it.sparkK === "sh"});
+    if (!moves.some(x => x.l === it.label)) moves.push({l: it.label, cur, prior, r, sh: it.sparkK === "sh", eps: it.money === "eps" || it.sparkK === "eps"});
   }));
   moves.sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
-  const fmt = x => x.sh ? `${Math.round(x.cur).toLocaleString()}M` : m(x.cur);
+  /* per-share amounts in dollars and cents; share counts in millions; a minus sign, not brackets, for negatives */
+  const fmt = (x, v) => x.sh ? `${Math.round(v).toLocaleString()}M` : x.eps ? money(c, v, "eps") : v < 0 ? "−" + m(-v) : m(v);
+  /* between two negative figures "up" and "down" read backwards, so say what happened to the outflow, deficit or loss */
+  const change = x => {
+    if (x.cur < 0 && x.prior < 0) {
+      const what = /cash flow/i.test(x.l) ? "outflow" : /equity/i.test(x.l) ? "deficit" : /^gross profit/i.test(x.l) ? "gross loss"
+        : x.eps || /^(pre-tax|net|operating) (income|loss)/i.test(x.l) ? "loss" : "";
+      if (!what) return "versus";
+      const worse = x.cur < x.prior;
+      return `${what} ${/loss/.test(what) ? (worse ? "widened" : "narrowed") : (worse ? "grew" : "shrank")} from`;
+    }
+    return `${x.r >= 0 ? "up" : "down"} ${x.r >= 1 ? (x.cur / x.prior).toFixed(1) + "× from" : Math.abs(x.r * 100).toFixed(0) + "% from"}`;
+  };
   const stood = moves.filter(x => Math.abs(x.r) >= 0.1 && Math.sign(x.cur) === Math.sign(x.prior)).slice(0, 4)
-    .map(x => `${x.l}: ${fmt(x)}, ${x.r >= 0 ? "up" : "down"} ${x.r >= 1 ? (x.cur / x.prior).toFixed(1) + "× from" : Math.abs(x.r * 100).toFixed(0) + "% from"} ${x.sh ? Math.round(x.prior).toLocaleString() + "M" : m(x.prior)} a year earlier.`);
+    .map(x => `${x.l}: ${fmt(x, x.cur)}, ${change(x)} ${fmt(x, x.prior)} a year earlier.`);
   return stood;
 }
 const evLi = c => e => `<li><b>${esc(mdy(e.d))} · ${esc(evLabel(e))}</b>${e.t ? `<br><span class="ev-q">“${esc(e.t.replace(/^["“]|["”]$/g, ""))}”</span>` : ""} <a href="${esc(evUrl(c, e))}" target="_blank" rel="noopener">${esc(e.f)}</a></li>`;
@@ -1677,6 +1690,31 @@ function rsCards(c){
   return card("risks", "Risks", c.risks, `The ${esc(form)} doesn't set out its risks in a list we could read.`) +
          card("strategy", "Strategy", c.strategy, `The ${esc(form)} doesn't set out its strategy in a list we could read.`);
 }
+/* Risk changes (quarter tabs): what the 10-Q adds to the 10-K's risk factors, in the filing's words (build_risk_changes.py) */
+let RISKCHG = null;
+function loadRiskChanges(){ if (!RISKCHG) RISKCHG = fetch("data/risk_changes.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})); return RISKCHG; }
+function riskChangeCard(d){
+  const first = d.filings[0], last = d.filings[d.filings.length - 1], base = `${esc(d.base.year)} 10-K`, items = last.items || [];
+  const link = f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.form)} filed ${esc(sd(longDate(f.filed)))}</a>`;
+  const stop = t => /[.…?!]$/.test(t) ? t : t + ".";
+  const list = intro => `<p class="sub rs-note">${intro}</p><ol class="rs-list rs-risks" style="columns:1">${items.map(x => `<li><span>${!x.line ? esc(stop(x.head)) : items.every(y => y.line) ? `<b>${esc(stop(x.head))}</b> ${esc(stop(x.line))}` : `${esc(stop(x.head))} ${esc(stop(x.line))}`}</span></li>`).join("")}</ol>`;
+  const say = t => `<p class="sub rs-note">${t}</p>`;
+  const body = last.kind === "listed" ? list(`Added or updated since the ${base}:`)
+    : last.kind === "full" && items.length ? list(`New or substantially reworded risk headlines since the ${base}:`) + say("This filing repeats the full list of risks; the wording under other headlines may also have changed.")
+    : last.kind === "full" ? say(`No new risk headlines compared with the ${base}. This filing repeats the full list of risks, and the wording under the headlines may have changed.`)
+    : last.kind === "none" ? say(`The company reports no material changes from the ${base}'s risk factors.`)
+    : last.kind === "ref" ? say(`This filing points to the ${base}'s risk factors and lists no new ones.`)
+    : last.kind === "na" ? say("The company marks this item “not applicable” in this filing.")
+    : say("We couldn't read this filing's risk section reliably. Please see the filing.");
+  const amended = last !== first && last.kind === "listed" && first.kind === "none" ? ` The original ${link(first)} reported no material changes.` : "";
+  const from = last.kind === "unread" ? `Filing: ${link(last)}.` : `From Item 1A of the ${link(last)}${items.length ? ", in the company's words" : ""}.`;
+  return `<div class="card rs-card"><h3 class="rs-h">Risk changes</h3>${body}<p class="sub rs-note">${from}${amended} Compared with the <a href="${esc(d.base.url)}" target="_blank" rel="noopener" style="white-space:nowrap">${base}</a>.</p></div>`;
+}
+const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]} ${d}, ${y}`; };
+function fillRiskChanges(c){
+  const slot = $("#view-infographic .rc-slot"); if (!slot) return;
+  loadRiskChanges().then(all => { const d = (all[c.ticker] || {})[c.accession]; if (d && slot.isConnected) slot.outerHTML = riskChangeCard(d); });
+}
 function renderInfographic(c){
   $("#view-infographic").innerHTML = `<p class="img-note pz">Pinch to zoom for details.</p>
   <div id="infoBody" style="display:flex;flex-direction:column;gap:22px">
@@ -1687,9 +1725,10 @@ function renderInfographic(c){
       <div class="sankey">${rotSvg(sankey(c))}${sankey(c).replace("<svg ", "<svg class=\"sk-flat\" ")}</div>
     </div>`}
     ${renderSections(c)}
-    ${c.quarter ? "" : rsCards(c)}
+    ${c.quarter ? `<div class="rc-slot" hidden></div>` : rsCards(c)}
     <div class="foot"><p><b>Source:</b> ${esc(c.name)} ${c.form || "Form 10-K"} for ${c.fy} (${esc(sd(c.period))}; filed ${esc(sd(c.filed))}). SEC CIK ${esc(c.cik)}. <a href="${esc(secUrl(c))}" target="_blank" rel="noopener">View the filing on SEC EDGAR</a></p>${c.footnotes.map(n => `<p>${esc(n)}</p>`).join("")}</div>
   </div>`;
+  if (c.quarter) fillRiskChanges(c);
   }
 
 /* ---------------- Infographic download (PNG, always light theme, desktop width) ---------------- */
@@ -1758,6 +1797,7 @@ async function makeInfographicBlobOnce(c){
   document.body.appendChild(host); const blobUrls = [];
   try {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await loadRiskChanges();   // so the risk-changes card is in place before the page is copied into the picture
     const n = $("#infoBody").cloneNode(true); n.removeAttribute("id"); n.querySelectorAll(".cx-btn").forEach(x => x.remove());
     if (FULLIG) n.classList.add("ig-full"); if (TALL) n.classList.add("ig-tall"); if (WIDE) n.classList.add("ig-wide");
     n.style.width = (FULLIG ? W : 1160) + "px"; n.style.padding = (FULLIG ? "26px" : "32px"); n.style.background = "#F3F5F8"; n.style.boxSizing = "content-box";
@@ -1767,7 +1807,7 @@ async function makeInfographicBlobOnce(c){
     n.querySelectorAll(".seg-card.wide .seg-val .chip").forEach(x => { x.style.fontSize = "13px"; x.style.padding = "3px 10px"; x.style.whiteSpace = "nowrap"; });
     n.querySelectorAll(".seg-card.wide .lbl").forEach(x => { x.style.fontSize = "14px"; });
     n.querySelectorAll(".barhead .sub").forEach(x => { x.textContent = x.textContent.replace(" · scroll sideways on a phone", ""); });
-    n.querySelectorAll(".rs-list").forEach(x => { x.style.display = "block"; x.style.columns = "2"; x.style.columnGap = "32px"; });
+    n.querySelectorAll(".rs-list").forEach(x => { x.style.display = "block"; x.style.columns = x.children.length > 1 ? "2" : "1"; x.style.columnGap = "32px"; });
     n.querySelectorAll(".rs-list li").forEach(x => { x.style.breakInside = "avoid"; x.style.marginBottom = "10px"; });
     const h = document.createElement("div");
     h.style.cssText = "display:block;border-bottom:1px solid #D7DDE5;padding-bottom:14px";
