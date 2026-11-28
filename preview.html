@@ -1694,13 +1694,21 @@ function rsCards(c){
 let RISKCHG = null;
 function loadRiskChanges(){ if (!RISKCHG) RISKCHG = fetch("data/risk_changes.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})); return RISKCHG; }
 function riskChangeCard(d){
-  const first = d.filings[0], last = d.filings[d.filings.length - 1], base = `${esc(d.base.year)} 10-K`;
+  const first = d.filings[0], last = d.filings[d.filings.length - 1], base = `${esc(d.base.year)} 10-K`, items = last.items || [];
   const link = f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.form)} filed ${esc(sd(longDate(f.filed)))}</a>`;
-  const body = last.added.length
-    ? `<p class="sub rs-note">New since the ${base}:</p><ol class="rs-list rs-risks" style="columns:1">${last.added.map(x => `<li><span><b>${esc(x.head)}.</b> ${esc(x.line)}${x.line.endsWith("…") ? "" : "."}</span></li>`).join("")}</ol>`
-    : `<p class="sub rs-note">${last.noChange && !last.unread ? `No material changes from the ${base}'s risk factors.` : "This filing updates its risk factors in a form we couldn't read as a list. See the filing."}</p>`;
-  const amended = last !== first && last.added.length && !first.added.length ? ` The original ${link(first)} reported no material changes.` : "";
-  return `<div class="card rs-card"><h3 class="rs-h">Risk changes</h3>${body}<p class="sub rs-note">From Item 1A of the ${link(last)}, in the company's words.${amended} Compared with the <a href="${esc(d.base.url)}" target="_blank" rel="noopener" style="white-space:nowrap">${base}</a>.</p></div>`;
+  const stop = t => /[.…?!]$/.test(t) ? t : t + ".";
+  const list = intro => `<p class="sub rs-note">${intro}</p><ol class="rs-list rs-risks" style="columns:1">${items.map(x => `<li><span>${x.line ? `<b>${esc(stop(x.head))}</b> ${esc(stop(x.line))}` : esc(stop(x.head))}</span></li>`).join("")}</ol>`;
+  const say = t => `<p class="sub rs-note">${t}</p>`;
+  const body = last.kind === "listed" ? list(`Added or updated since the ${base}:`)
+    : last.kind === "full" && items.length ? list(`New or substantially reworded risk headlines since the ${base}:`) + say("This filing repeats the full list of risks; the wording under other headlines may also have changed.")
+    : last.kind === "full" ? say(`No new risk headlines compared with the ${base}. This filing repeats the full list of risks, and the wording under the headlines may have changed.`)
+    : last.kind === "none" ? say(`The company reports no material changes from the ${base}'s risk factors.`)
+    : last.kind === "ref" ? say(`This filing points to the ${base}'s risk factors and lists no new ones.`)
+    : last.kind === "na" ? say("The company marks this item “not applicable” in this filing.")
+    : say("We couldn't read this filing's risk section reliably. Please see the filing.");
+  const amended = last !== first && last.kind === "listed" && first.kind === "none" ? ` The original ${link(first)} reported no material changes.` : "";
+  const from = last.kind === "unread" ? `Filing: ${link(last)}.` : `From Item 1A of the ${link(last)}${items.length ? ", in the company's words" : ""}.`;
+  return `<div class="card rs-card"><h3 class="rs-h">Risk changes</h3>${body}<p class="sub rs-note">${from}${amended} Compared with the <a href="${esc(d.base.url)}" target="_blank" rel="noopener" style="white-space:nowrap">${base}</a>.</p></div>`;
 }
 const longDate = iso => { const [y, m, d] = iso.split("-").map(Number); return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]} ${d}, ${y}`; };
 function fillRiskChanges(c){
