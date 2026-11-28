@@ -2532,13 +2532,13 @@ function renderPeriods(c){
   const el = $("#periods"), qs = c.quarters || [];
   if (!qs.length) { el.hidden = true; el.innerHTML = ""; return; }
   const forms = QUARTERS[c.ticker] ? Object.fromEntries(QUARTERS[c.ticker].map(q => [q.fy, q.form])) : {};
-  /* Ordered by filing date, oldest first; a 4th quarter (from the 10-K) goes just before the 10-K filed the same day */
+  /* Newest on the left, by filing date; the 10-K goes just before a 4th quarter filed the same day */
   const fd = c.filedDates || {};
   const short = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}); };
   const btn = (id, top, sub, date) => `<button type="button" class="period${id === "" ? " annual" : ""}" role="tab" data-period="${id}" aria-selected="${id === state.period}" title="${esc(top + " · " + sub + (date ? " · filed " + short(date) : ""))}"><b>${esc(top)}</b><small>${sub === "Earnings release" ? `Earnings<span class="p-long"> release</span>` : esc(sub)}${date ? `<span class="p-long p-date"> · ${esc(mdy(date))}</span>` : ""}</small></button>`;
   const entries = [{id: "", top: c.fy, sub: (c.form || "Form 10-K").replace(/^Form /, ""), date: fd["10-K"], k: 1}]
     .concat(qs.map(q => ({id: pid(q), top: yr(q), sub: forms[q] ? formShort(forms[q]) : "Quarter", date: fd[q], k: 0})));
-  if (entries.every(x => x.date)) entries.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.k - b.k);
+  if (entries.every(x => x.date)) entries.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.k - b.k).reverse();
   el.innerHTML = entries.map(x => btn(x.id, x.top, x.sub, x.date)).join("");
   el.hidden = false;
   el.querySelectorAll(".period").forEach(b => b.addEventListener("click", async () => {
