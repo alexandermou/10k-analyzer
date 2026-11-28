@@ -154,6 +154,7 @@
 - [SKUB](https://10kdecoder.com/ipo/SKUB.html)
 - [SPINN](https://10kdecoder.com/ipo/SPINN.html)
 - [SRAV](https://10kdecoder.com/ipo/SRAV.html)
+- [SSEC](https://10kdecoder.com/ipo/SSEC.html)
 - [STNF](https://10kdecoder.com/ipo/STNF.html)
 - [SUCH](https://10kdecoder.com/ipo/SUCH.html)
 - [SVAT](https://10kdecoder.com/ipo/SVAT.html)
