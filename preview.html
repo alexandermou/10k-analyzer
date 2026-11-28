@@ -1697,7 +1697,7 @@ function riskChangeCard(d){
   const first = d.filings[0], last = d.filings[d.filings.length - 1], base = `${esc(d.base.year)} 10-K`, items = last.items || [];
   const link = f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.form)} filed ${esc(sd(longDate(f.filed)))}</a>`;
   const stop = t => /[.…?!]$/.test(t) ? t : t + ".";
-  const list = intro => `<p class="sub rs-note">${intro}</p><ol class="rs-list rs-risks" style="columns:1">${items.map(x => `<li><span>${x.line ? `<b>${esc(stop(x.head))}</b> ${esc(stop(x.line))}` : esc(stop(x.head))}</span></li>`).join("")}</ol>`;
+  const list = intro => `<p class="sub rs-note">${intro}</p><ol class="rs-list rs-risks" style="columns:1">${items.map(x => `<li><span>${!x.line ? esc(stop(x.head)) : items.every(y => y.line) ? `<b>${esc(stop(x.head))}</b> ${esc(stop(x.line))}` : `${esc(stop(x.head))} ${esc(stop(x.line))}`}</span></li>`).join("")}</ol>`;
   const say = t => `<p class="sub rs-note">${t}</p>`;
   const body = last.kind === "listed" ? list(`Added or updated since the ${base}:`)
     : last.kind === "full" && items.length ? list(`New or substantially reworded risk headlines since the ${base}:`) + say("This filing repeats the full list of risks; the wording under other headlines may also have changed.")
