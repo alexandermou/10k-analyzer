@@ -917,15 +917,9 @@ body.home .sitefoot{display:flex;justify-content:center;gap:20px;padding:0 16px 
 /* ---------------- Library data (each entry from that company's Form 10-K) ---------------- */
 const LIBRARY = {};   // filled from data/index.json; full entries load from data/companies/TICKER.json when opened
 const FULL = new Set();
-/* preview only: companies waiting for "publish" live in data/preview/new/ */
-const NEWSET = new Set();
-const dataUrl = (kind, t) => `data/${NEWSET.has(t) ? "preview/new/" : ""}${kind}/${encodeURIComponent(t)}.json`;
 async function loadIndex(){
   const res = await fetch("data/index.json", {cache: "no-cache"}); if (!res.ok) throw new Error("index");
-  const rows = await res.json(), have = new Set(rows.map(c => c.ticker));
-  const add = await fetch("data/preview/new/index.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : []).catch(() => []);
-  add.filter(c => !have.has(c.ticker)).forEach(c => { NEWSET.add(c.ticker); rows.push(c); });
-  rows.sort((a, b) => a.ticker < b.ticker ? -1 : 1).forEach(c => { LIBRARY[c.ticker] = c; });
+  (await res.json()).forEach(c => { LIBRARY[c.ticker] = c; });
 }
 /* Some companies (banks, insurers, REITs and others) report no operating income line: the figure shown in its place is pre-tax income.
    Name it that way everywhere, including the page text stored with the data. */
@@ -958,20 +952,11 @@ function plName(c, v = c.opIncome){
 }
 const mgName = c => c.totalLabels ? c.totalLabels[1] : "Operating margin";
 
-/* preview only, until "publish" writes it into the data: pages whose prior-year preferred dividends carry the wrong sign (checked against the filing's figures) */
-let prefFix;
-const loadPrefFix = () => prefFix || (prefFix = fetch("data/preview/pref_fix.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => ({})));
-function fixPref(c, fixes){
-  const x = fixes[c.ticker];
-  if (x && c.report && c.period === x.period) c.report.table.forEach(r => { if (r[0] === x.row && r[2] === x.prior) r[2] = -x.prior; });   // only while the data still holds the wrong value
-  return c;
-}
-
 const pending = {};
 function loadCompany(t){
   if (FULL.has(t)) return Promise.resolve(LIBRARY[t]);
-  if (!pending[t]) pending[t] = Promise.all([fetch(dataUrl("companies", t), {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error("company"); return r.json(); }), loadPrefFix()])
-    .then(([c, fx]) => { LIBRARY[t] = nameProfit(fixPref(c, fx)); FULL.add(t); return c; }).finally(() => { delete pending[t]; });
+  if (!pending[t]) pending[t] = fetch(`data/companies/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("company"); return r.json(); })
+    .then(c => { LIBRARY[t] = nameProfit(c); FULL.add(t); return c; }).finally(() => { delete pending[t]; });
   return pending[t];
 }
 
@@ -980,7 +965,7 @@ function loadCompany(t){
 const QUARTERS = {}, qPending = {};
 function loadQuarters(t){
   if (QUARTERS[t]) return Promise.resolve(QUARTERS[t]);
-  if (!qPending[t]) qPending[t] = fetch(dataUrl("quarters", t)).then(r => { if (!r.ok) throw new Error("quarters"); return r.json(); })
+  if (!qPending[t]) qPending[t] = fetch(`data/quarters/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("quarters"); return r.json(); })
     .then(d => { d.quarters.forEach(nameProfit); QUARTERS[t] = d.quarters; return d.quarters; }).finally(() => { delete qPending[t]; });
   return qPending[t];
 }
@@ -1736,7 +1721,7 @@ function rsCards(c){
 /* Risk changes (quarter tabs): what the 10-Q adds to the 10-K's risk factors, in the filing's words (build_risk_changes.py) */
 const RISKCHG = {};   // one small file per company: data/risk/TICKER.json, keyed by each quarter tab's accession
 function loadRiskChanges(t){
-  if (!RISKCHG[t]) RISKCHG[t] = fetch(dataUrl("risk", t), {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => { delete RISKCHG[t]; return {}; });
+  if (!RISKCHG[t]) RISKCHG[t] = fetch(`data/risk/${encodeURIComponent(t)}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).catch(() => { delete RISKCHG[t]; return {}; });
   return RISKCHG[t];
 }
 function riskChangeCard(d){
@@ -2767,7 +2752,7 @@ async function watchFigures(list){
   await Promise.all(list.map(async t => {
     if (!(t in QFIG)) {
       QFIG[t] = null;
-      try { const r = await fetch(dataUrl("quarters", t)); if (r.ok) {     // companies without quarter tabs have no file
+      try { const r = await fetch(`data/quarters/${encodeURIComponent(t)}.json`); if (r.ok) {     // companies without quarter tabs have no file
         const qs = (await r.json()).quarters, q = qs.slice().sort((a, b) => (a.filedDate || "").localeCompare(b.filedDate || "") || (a.end || "").localeCompare(b.end || "")).pop();
         QFIG[t] = {ticker: t, name: q.name, period: q.fy.toLowerCase().replace(/\s+/g, "-"), m: figuresOf(q)}; } } catch (e) {}
     }

@@ -921,11 +921,42 @@ async function loadIndex(){
   const res = await fetch("data/index.json", {cache: "no-cache"}); if (!res.ok) throw new Error("index");
   (await res.json()).forEach(c => { LIBRARY[c.ticker] = c; });
 }
+/* Some companies (banks, insurers, REITs and others) report no operating income line: the figure shown in its place is pre-tax income.
+   Name it that way everywhere, including the page text stored with the data. */
+const PT_LABELS = ["Pre-tax income", "Pre-tax loss", "Income before taxes"];
+function nameProfit(c){
+  if (!c.totalLabels) {
+    const items = (c.sections || []).flatMap(s => (s.items || []).concat(s.tiles || []));
+    if (!items.some(i => /^Operating (income|loss)/.test(i.label)) && c.opIncome != null &&
+        items.some(i => PT_LABELS.includes(i.label) && i.cur != null && Math.abs(i.cur - c.opIncome) <= 1e-6 * Math.max(1, Math.abs(c.opIncome))))
+      c.totalLabels = ["Pre-tax income", "Pre-tax margin"];
+  }
+  if (!c.totalLabels) return c;
+  const noun = /^Pre-tax/.test(c.totalLabels[0]) ? "pre-tax" : null, word = c.totalLabels[0].toLowerCase(), mword = c.totalLabels[1].toLowerCase();
+  const cap = (t, like) => like[0] === like[0].toUpperCase() ? t[0].toUpperCase() + t.slice(1) : t;
+  const fix = x => typeof x !== "string" ? x : x
+    .replace(/\ban operating loss\b/g, noun ? "a pre-tax loss" : "a loss before provision")
+    .replace(/\boperating (income|loss|margin)\b/gi, (m, w) => cap(/margin/i.test(w) ? mword : noun ? `${noun} ${w.toLowerCase()}` : word, m));
+  (c.kpis || []).forEach(k => { k.label = fix(k.label); k.sub = fix(k.sub); });
+  if (c.report) ["summary", "highlights", "watch"].forEach(k => { if (c.report[k]) c.report[k] = c.report[k].map(fix); });
+  if (c.video) {
+    if (c.video.revenueLine) ["cap", "say"].forEach(k => c.video.revenueLine[k] = fix(c.video.revenueLine[k]));
+    (c.video.spotlights || []).forEach(v => { ["big", "sub", "cap", "say"].forEach(k => v[k] = fix(v[k])); v.lines = (v.lines || []).map(fix); });
+  }
+  return c;
+}
+/* the name of the profit line above tax: "Operating income", or what the company's figure really is */
+function plName(c, v = c.opIncome){
+  const t = c.totalLabels ? c.totalLabels[0] : "Operating income", m = t.match(/^(Operating|Pre-tax) (income|loss)$/);
+  return m ? `${m[1]} ${v < 0 ? "loss" : "income"}` : t;
+}
+const mgName = c => c.totalLabels ? c.totalLabels[1] : "Operating margin";
+
 const pending = {};
 function loadCompany(t){
   if (FULL.has(t)) return Promise.resolve(LIBRARY[t]);
   if (!pending[t]) pending[t] = fetch(`data/companies/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("company"); return r.json(); })
-    .then(c => { LIBRARY[t] = c; FULL.add(t); return c; }).finally(() => { delete pending[t]; });
+    .then(c => { LIBRARY[t] = nameProfit(c); FULL.add(t); return c; }).finally(() => { delete pending[t]; });
   return pending[t];
 }
 
@@ -935,7 +966,7 @@ const QUARTERS = {}, qPending = {};
 function loadQuarters(t){
   if (QUARTERS[t]) return Promise.resolve(QUARTERS[t]);
   if (!qPending[t]) qPending[t] = fetch(`data/quarters/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("quarters"); return r.json(); })
-    .then(d => { QUARTERS[t] = d.quarters; return d.quarters; }).finally(() => { delete qPending[t]; });
+    .then(d => { d.quarters.forEach(nameProfit); QUARTERS[t] = d.quarters; return d.quarters; }).finally(() => { delete qPending[t]; });
   return qPending[t];
 }
 const pid = q => q.toLowerCase().replace(/\s+/g, "-");   // "Q2 2026" -> "q2-2026"
@@ -1039,7 +1070,7 @@ function qMoves(c){   /* what moved most, beyond the headline lines: the biggest
   const moves = [];
   c.sections.forEach(s => (s.items || s.tiles || []).forEach(it => {
     if (s.type !== "bars" && s.type !== "tiles") return;
-    if (["Revenue", "Net income", "Net loss", "Operating income", "Operating loss"].includes(it.label) || /per share/i.test(it.label)) return;
+    if (["Revenue", "Net income", "Net loss", "Operating income", "Operating loss"].concat(c.totalLabels ? PT_LABELS.concat(c.totalLabels[0]) : []).includes(it.label) || /per share/i.test(it.label)) return;
     const cur = it.cur != null ? it.cur : it.qoq ? it.qoq[0] : null, prior = it.prior != null ? it.prior : it.spark && it.spark.length === 5 ? it.spark[0] : null;
     if (cur == null || prior == null || !(Math.abs(prior) > 0)) return;
     if (/\bEPS\b|per share/i.test(it.label) && !(it.money === "eps" || it.sparkK === "eps")) return;   // a per-share card not marked as one: its series can't be trusted
@@ -1096,7 +1127,7 @@ function qSummary(c, annual){
   p1 += ry ? `, ${ry} from a year earlier${rq ? ` and ${rq} from ${prevFy}` : ""}.` : ".";
   if (c.opIncome != null && c.revenue > 0) {
     const mg = c.opIncome / c.revenue * 100, mgP = c.revenuePrior > 0 && c.opIncomePrior != null ? c.opIncomePrior / c.revenuePrior * 100 : null;
-    p1 += ` ${c.opIncome >= 0 ? "Operating income" : "The operating loss"} was ${m(Math.abs(c.opIncome))}, a ${mg.toFixed(1)}% margin` + (mgP !== null ? ` versus ${mgP.toFixed(1)}% a year earlier.` : ".");
+    p1 += ` ${c.opIncome >= 0 ? plName(c) : "The " + plName(c).toLowerCase()} was ${m(Math.abs(c.opIncome))}, a ${mg.toFixed(1)}% margin` + (mgP !== null ? ` versus ${mgP.toFixed(1)}% a year earlier.` : ".");
   }
   out.push(p1);
   const ni = c.netIncome, nP = c.netIncomePrior, eps = bar(["Earnings per share", "Loss per share"]);
@@ -1108,7 +1139,7 @@ function qSummary(c, annual){
   if (ocf) p2 += ` Operating cash flow was ${m(ocf.cur)}` + (fcf ? ` and free cash flow ${m(fcf.cur)}` : "") + ".";
   if (p2) out.push(p2.trim());
   if (c.fiscalQ === 4 && /10-K/.test(c.form || "") && annual && annual.revenue)
-    out.push(`This is the fourth quarter: the full year in the 10-K less the first nine months. For ${annual.fy} as a whole, revenue was ${money(annual, annual.revenue)}${annual.opIncome != null ? ` and operating income ${money(annual, annual.opIncome)}` : ""}` +
+    out.push(`This is the fourth quarter: the full year in the 10-K less the first nine months. For ${annual.fy} as a whole, revenue was ${money(annual, annual.revenue)}${annual.opIncome != null ? (annual.opIncome < 0 ? ` and the ${plName(annual).toLowerCase()} ${money(annual, -annual.opIncome)}` : ` and ${plName(annual).toLowerCase()} ${money(annual, annual.opIncome)}`) : ""}` +
       (annual.revenue > 0 && c.revenue > 0 ? `, so the fourth quarter brought ${(c.revenue / annual.revenue * 100).toFixed(0)}% of the year's revenue` : "") + `; the year's own summary is on the ${annual.fy} tab.`);
   if (c.form === "Earnings release" && c.erAuto) out.push("These figures come from the earnings release. The 10-Q (or 10-K) will add the cash flow and balance sheet, and replace this tab.");
   const stood = qMoves(c);
@@ -1271,7 +1302,7 @@ function sankey(c){
   if (lossBelow) {} else if (ptH >= 40) { out.push(txt(PX + NW/2, ptY + ptH/2 - 4, "Pre-tax income", 11, "t-ws", 600, "middle")); out.push(txt(PX + NW/2, ptY + ptH/2 + 14, f(pretax), 14, "t-w", 700, "middle")); }
   else out.push(txt(PX + NW/2, ptY + Math.max(ptH, 18)/2 + 4, "Pre-tax " + f(pretax), 11.5, "t-w", 700, "middle"));
   const height = Math.ceil(Math.max(srcBottom, cogsY + cogsH, c.cogs > 0 ? cogsY + cogsH / 2 + 28 : 0, cur, opexY + opexH) + 10);
-  return `<svg viewBox="0 0 1180 ${height}" role="img" aria-label="${esc(`Income flow: ${f(c.revenue)} revenue, ${f(c.cogs)} ${c.cogsLabel.replace("*","").toLowerCase()}, ${f(opexT)} operating expenses, ${f(c.opIncome)} operating income, ${f(c.netIncome)} net income.`)}">${out.join("")}</svg>`;
+  return `<svg viewBox="0 0 1180 ${height}" role="img" aria-label="${esc(`Income flow: ${f(c.revenue)} revenue, ${f(c.cogs)} ${c.cogsLabel.replace("*","").toLowerCase()}, ${f(opexT)} operating expenses, ${f(c.opIncome)} ${plName(c).toLowerCase()}, ${f(c.netIncome)} net income.`)}">${out.join("")}</svg>`;
 }
 
 /* Flow chart for a company with an operating loss: gross profit, any expense credits and the loss together fund operating expenses */
@@ -1282,7 +1313,7 @@ function sankeyLoss(c){
   const gp = c.revenue - c.cogs, gpH = H(gp), cogsH = H(c.cogs), revH = H(c.revenue);
   const opexT = c.opex.reduce((a, o) => a + o[1], 0), opexH = H(opexT), loss = -c.opIncome;
   const gpY = 30; let yy = gpY + gpH + 16;
-  const extras = credits.map(([n, v]) => ({n, v, credit: true})).concat([{n: "Operating loss", v: loss}]);
+  const extras = credits.map(([n, v]) => ({n, v, credit: true})).concat([{n: plName(c), v: loss}]);
   extras.forEach(e => { e.y = yy; e.h = H(e.v); e.box = Math.max(44, e.h); yy += e.box + 12; });
   const cogsY = yy + 18, revY = cogsY + cogsH - revH;
   // sources
@@ -1333,7 +1364,7 @@ function sankeyLoss(c){
   node(OX, opexY, opexH, "nneg", "Op. expenses", "(" + f(opexT) + ")", pctOf(c, opexT));
   // below the operating line
   const row = (y0, label, val, cls, big) => { out.push(txt(LX, y0, label, big ? 13 : label.length > 24 ? 10.5 : 12, "t-m", 400)); out.push(txt(1176, y0, val, big ? 18 : 14, cls, 700, "end")); };
-  row(30, "Operating loss", "(" + f(loss) + ")", "t-n");
+  row(30, plName(c), "(" + f(loss) + ")", "t-n");
   row(54, esc(c.nonOpLabel), (c.nonOp >= 0 ? "+" : "") + f(c.nonOp), c.nonOp >= 0 ? "t-p" : "t-n");
   let ry = 78;
   if (c.tax) { row(ry, c.tax > 0 ? "Income tax" : "Tax benefit", c.tax > 0 ? "(" + f(c.tax) + ")" : "+" + f(-c.tax), c.tax > 0 ? "t-n" : "t-p"); ry += 24; }
@@ -1343,7 +1374,7 @@ function sankeyLoss(c){
   row(ry + 10, esc(c.netLabel), f(c.netIncome), c.netIncome < 0 ? "t-n" : "t-p", true);
   out.push(txt(LX, ry + 30, pctOf(c, c.netIncome) + " of revenue", 11.5, "t-m", 400));
   const height = Math.ceil(Math.max(srcBottom, cogsY + cogsH, c.cogs > 0 ? cogsY + cogsH / 2 + 28 : 0, cur, opexY + opexH) + 10);
-  return `<svg viewBox="0 0 1180 ${height}" role="img" aria-label="${esc(`Income flow: ${f(c.revenue)} revenue, ${f(c.cogs)} cost of revenue, ${f(opexT)} operating expenses before credits, operating loss ${f(loss)}, net loss ${f(-c.netIncome)}.`)}">${out.join("")}</svg>`;
+  return `<svg viewBox="0 0 1180 ${height}" role="img" aria-label="${esc(`Income flow: ${f(c.revenue)} revenue, ${f(c.cogs)} cost of revenue, ${f(opexT)} operating expenses before credits, ${plName(c).toLowerCase()} ${f(loss)}, net loss ${f(-c.netIncome)}.`)}">${out.join("")}</svg>`;
 }
 
 /* ---------------- Infographic ---------------- */
@@ -1450,7 +1481,7 @@ function barCardQ(c, it){
   const m = Math.max(...rows3.map(r => Math.abs(r[1]))) || 1;
   /* When the quarters shown include both a profit and a loss, name the line neutrally, e.g. "Operating income (loss)" */
   const mixed = rows3.some(r => r[1] > 0) && rows3.some(r => r[1] < 0);
-  const NEUTRAL = {"Operating loss": "Operating income (loss)", "Operating income": "Operating income (loss)", "Net loss": "Net income (loss)", "Net income": "Net income (loss)", "Loss per share": "Earnings (loss) per share", "Earnings per share": "Earnings (loss) per share"};
+  const NEUTRAL = {"Operating loss": "Operating income (loss)", "Operating income": "Operating income (loss)", "Net loss": "Net income (loss)", "Net income": "Net income (loss)", "Loss per share": "Earnings (loss) per share", "Earnings per share": "Earnings (loss) per share", "Pre-tax loss": "Pre-tax income (loss)", "Pre-tax income": "Pre-tax income (loss)"};
   const label = mixed && NEUTRAL[it.label] ? NEUTRAL[it.label] : it.label;
   const w = v => (Math.abs(v) / m * 100).toFixed(1);
   const ch = chipFor(it), qc = qoqChip(it.cur, it.prevQ, it.qDir || (it.tone === "flat" ? "flat" : "up"), it.label);
@@ -1660,12 +1691,12 @@ function segBig(c, which){
       const mBig = !(s.rev > 0) || Math.abs(mc) > 1000 ? "n/m" : segPct(mc);
       const mChips = !(s.rev > 0) || Math.abs(mc) > 1000 ? `<span class="chip flat">${s.rev > 0 ? "revenue too small" : "no revenue"}</span>` : `<span class="chip ${Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}">${Math.abs(d) > 100 ? "from " + segPct(mp) : ppStr(d) + " YoY"}</span>${qM}`;
       return card("Revenue", money(c, s.rev), yo(chip(s.rev, s.revPrior)) + qRev, tsp(s, "rev"), note)
-        + card(esc(s.oi < 0 ? "Operating loss" : "Operating income"), money(c, s.oi), yo(chip(s.oi, s.oiPrior)) + qOi, tsp(s, "op"))
-        + card("Operating margin", mBig, mChips, tsp(s, "om"));
+        + card(esc(plName(c, s.oi)), money(c, s.oi), yo(chip(s.oi, s.oiPrior)) + qOi, tsp(s, "op"))
+        + card(esc(mgName(c)), mBig, mChips, tsp(s, "om"));
     }
     return `<div class="card seg-card${s.total ? " total wide" : ""}">${s.total ? "" : `<p class="seg-name">${esc(s.name)}</p>`}<div class="seg-metrics">
       <div class="seg-metric"><span class="lbl">Revenue</span><div class="seg-val"><b>${money(c, s.rev)}</b>${V(yo(chip(s.rev, s.revPrior)) + qRev)}</div>${tsp(s, "rev")}</div>
-      <div class="seg-metric"><span class="lbl">${segL(c, s) ? segL(c, s)[0] : (s.oi < 0 ? "Operating loss" : "Operating income")}</span><div class="seg-val"><b>${money(c, s.oi)}</b>${V(yo(chip(s.oi, s.oiPrior)) + qOi)}</div>${tsp(s, "op")}</div>
+      <div class="seg-metric"><span class="lbl">${s.total ? plName(c, s.oi) : segL(c, s) ? segL(c, s)[0] : (s.oi < 0 ? "Operating loss" : "Operating income")}</span><div class="seg-val"><b>${money(c, s.oi)}</b>${V(yo(chip(s.oi, s.oiPrior)) + qOi)}</div>${tsp(s, "op")}</div>
       <div class="seg-metric"><span class="lbl">${segL(c, s) ? segL(c, s)[1] : "Operating margin"}</span><div class="seg-val">${!(s.rev > 0) || Math.abs(mc) > 1000 ? `<b>n/m</b><span class="chip flat">${s.rev > 0 ? "revenue too small" : "no revenue"}</span>` : `<b>${segPct(mc)}</b>${V(`<span class="chip ${Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}">${Math.abs(d) > 100 ? "from " + segPct(mp) : ppStr(d) + " YoY"}</span>${qM}`)}`}</div>${tsp(s, "om")}</div></div>
     </div>`; }).join("");
 }
@@ -1765,9 +1796,14 @@ const igLayout = () => { try { const v = localStorage.getItem("igLayout"); retur
 /* iPhones give a page only so much canvas memory in total. Old pictures that are never released can leave a later canvas blank (the Sankey then comes out empty until the page is reloaded), so every canvas is emptied as soon as it is used, and a blank Sankey is drawn again once. */
 function canvasIsBlank(cv){
   const t = document.createElement("canvas"); t.width = 48; t.height = 48; const g = t.getContext("2d"); g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 48, 48); g.drawImage(cv, 0, 0, 48, 48);
-  const d = g.getImageData(0, 0, 48, 48).data; let ink = false; for (let i = 0; i < d.length; i += 4) if (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245) { ink = true; break; }
+  const d = g.getImageData(0, 0, 48, 48).data; let ink = hasInk(d);
+  /* A chart with only a few small marks (a broken line: separate points) can vanish in the shrunken copy. Before calling it blank, look at it at full size. */
+  if (!ink) { const W = cv.naturalWidth || cv.width, H = cv.naturalHeight || cv.height, S = 256; t.width = t.height = S;
+    for (let y = 0; y < H && !ink; y += S) for (let x = 0; x < W && !ink; x += S) { const w = Math.min(S, W - x), h = Math.min(S, H - y);
+      g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, S, S); g.drawImage(cv, x, y, w, h, 0, 0, w, h); ink = hasInk(g.getImageData(0, 0, w, h).data); } }
   t.width = t.height = 0; return !ink;
 }
+function hasInk(d){ for (let i = 0; i < d.length; i += 4) if (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245) return true; return false; }
 /* Each chart canvas is turned into an ordinary picture before the image library sees it. The library reads canvases with toDataURL, which on an iPhone can quietly come back empty (the charts then vanish until the page is reloaded); this way we check that every chart really loaded, and the canvas memory is released at once. */
 async function canvasToImg(cv, urls){
   const blob = await new Promise(res => cv.toBlob(res, "image/png")), css = cv.style.cssText; cv.width = cv.height = 0;
@@ -1833,6 +1869,7 @@ async function makeInfographicBlobOnce(c){
       svg.replaceWith(cv); });
     n.querySelectorAll(".spark svg").forEach(svg => {      // sparklines as plain pictures (the image library can't draw them reliably)
       const w = Math.round(svg.getBoundingClientRect().width) || 300, hgt = Math.round(svg.getBoundingClientRect().height) || 56;
+      if (!/\d/.test(svg.querySelector(".sp-line")?.getAttribute("d") || "") && !svg.querySelector(".sp-zero")) { svg.remove(); return; }
       const cv = drawSparkToCanvas(svg, w, hgt); if (canvasIsBlank(cv)) { cv.width = cv.height = 0; throw new Error("canvas-blank"); } cv.style.width = w + "px"; cv.style.height = hgt + "px"; cv.style.display = "block";
       svg.replaceWith(cv); });
     for (const cv of Array.from(n.querySelectorAll("canvas"))) cv.replaceWith(await canvasToImg(cv, blobUrls));
@@ -2100,17 +2137,17 @@ function buildScenes(c){
         T(ctx, name, 64, y + rowH * 0.55, Math.min(22, rowH * 0.45), V.muted, FB, 600); rr(ctx, 420, y + rowH * 0.18, w, rowH * 0.5, 6, V.amber);
         if (e > 0.6) T(ctx, f(v), 430 + w, y + rowH * 0.55, Math.min(22, rowH * 0.45), V.white, FM, 600); }); }});
   const cr = (c.opexCredits || [])[0], isLoss = c.opIncome < 0;
-  const tailCap = isLoss ? `${cr ? `, partly offset by a ${f(cr[1])} ${cr[0].toLowerCase()}` : ""}, for an operating loss of ${f(-c.opIncome)}.` : `, leaving operating income of ${f(c.opIncome)}, a ${pctOf(c, c.opIncome)} margin.`;
-  const tailSay = isLoss ? `${cr ? `, partly offset by a ${sp(cr[1])} ${cr[0].toLowerCase()}` : ""}, for an operating loss of ${sp(-c.opIncome)}.` : `, leaving operating income of ${sp(c.opIncome)}, a ${pctOf(c, c.opIncome)} margin.`;
+  const tailCap = isLoss ? `${cr ? `, partly offset by a ${f(cr[1])} ${cr[0].toLowerCase()}` : ""}, for ${c.totalLabels ? "a" : "an"} ${plName(c).toLowerCase()} of ${f(-c.opIncome)}.` : `, leaving ${plName(c).toLowerCase()} of ${f(c.opIncome)}, a ${pctOf(c, c.opIncome)} margin.`;
+  const tailSay = isLoss ? `${cr ? `, partly offset by a ${sp(cr[1])} ${cr[0].toLowerCase()}` : ""}, for ${c.totalLabels ? "a" : "an"} ${plName(c).toLowerCase()} of ${sp(-c.opIncome)}.` : `, leaving ${plName(c).toLowerCase()} of ${sp(c.opIncome)}, a ${pctOf(c, c.opIncome)} margin.`;
   scenes.push({cap: c.cogs > 0 ? `${c.cogsLabel.replace("*","")} took ${pctOf(c, c.cogs)} of revenue and operating expenses ${pctOf(c, opexT)}${tailCap}` : `With no cost of sales, operating expenses took ${pctOf(c, opexT)} of revenue${tailCap}`,
     say: c.cogs > 0 ? `${c.cogsLabel.replace("*","")} took ${pctOf(c, c.cogs)} of revenue, and operating expenses another ${pctOf(c, opexT)}${tailSay}` : `With no cost of sales, operating expenses took ${pctOf(c, opexT)} of revenue${tailSay}`,
     draw(ctx, p){ frame(ctx, c, "Where each dollar went"); const W = 1152, x0 = 64; let x = x0; const e = ease(p);
-      const parts = [[c.cogsLabel.replace("*",""), c.cogs, V.red]].concat(c.opex.map((o, i) => [o[0], o[1], i % 2 ? V.red2 : "#E39A87"])).concat(c.opIncome > 0 ? [["Operating income", c.opIncome, V.green]] : []);
+      const parts = [[c.cogsLabel.replace("*",""), c.cogs, V.red]].concat(c.opex.map((o, i) => [o[0], o[1], i % 2 ? V.red2 : "#E39A87"])).concat(c.opIncome > 0 ? [[plName(c), c.opIncome, V.green]] : []);
       const denom = Math.max(c.revenue, parts.reduce((a, q) => a + q[1], 0));
       parts.forEach(([n, v, col]) => { const w = W * v / denom * e; rr(ctx, x, 200, w, 90, 4, col); x += w; });
       parts.forEach(([n, v, col], i) => { const cx = x0 + (i % 3) * 384, cy = 360 + Math.floor(i / 3) * 70; rr(ctx, cx, cy - 18, 20, 20, 4, col);
         T(ctx, n, cx + 32, cy - 2, 20, V.muted, FB, 600); T(ctx, f(v) + " · " + pctOf(c, v), cx + 32, cy + 26, 22, V.white, FM, 600); }); }});
-  const prof = [[c.gpLabel.replace("*",""), gp, c.gpPrior], ["Operating income", c.opIncome, c.opIncomePrior], [c.netLabel, c.netIncome, c.netIncomePrior]];
+  const prof = [[c.gpLabel.replace("*",""), gp, c.gpPrior], [plName(c), c.opIncome, c.opIncomePrior], [c.netLabel, c.netIncome, c.netIncomePrior]];
   const lossNI = c.netIncome < 0, niDir = c.netIncomePrior < 0 ? "compared with" : c.netIncome > c.netIncomePrior ? "up from" : c.netIncome < c.netIncomePrior ? "down from" : "unchanged from";
   scenes.push({cap: lossNI ? `${c.netIncomePrior < 0 ? `Net loss narrowed to ${f(-c.netIncome)} from ${f(-c.netIncomePrior)}` : `${c.short} swung to a net loss of ${f(-c.netIncome)} from net income of ${f(c.netIncomePrior)}`}${eps ? `; loss per share was ${money(c, Math.abs(eps.cur), "eps")}` : ""}.` : `Net income was ${f(c.netIncome)}, ${niDir} ${c.netIncomePrior < 0 ? "a net loss of " + f(-c.netIncomePrior) : f(c.netIncomePrior)}${eps ? `; diluted EPS was ${money(c, eps.cur, "eps")}` : ""}.`,
     say: lossNI ? `${c.netIncomePrior < 0 ? `The net loss narrowed to ${sp(-c.netIncome)}, from ${sp(-c.netIncomePrior)} a year earlier` : `${c.short} swung to a net loss of ${sp(-c.netIncome)}, from net income of ${sp(c.netIncomePrior)} a year earlier`}${eps ? `, or ${Math.abs(eps.cur).toFixed(2)} ${curWord(c)} per share` : ""}.` : `Net income came in at ${sp(c.netIncome)}, ${niDir} ${c.netIncomePrior < 0 ? "a net loss of " + sp(-c.netIncomePrior) : sp(c.netIncomePrior)} a year earlier${eps ? `, and diluted earnings per share were ${eps.cur.toFixed(2)} ${curWord(c)}` : ""}.`,
@@ -2260,16 +2297,17 @@ function buildSlides(c){
   const sBar = v => { const w = Math.abs(v) / sSpan * 100; return `<i class="${v < 0 ? "neg" : ""}" style="left:${(v < 0 ? sZ - w : sZ).toFixed(1)}%;width:${w.toFixed(1)}%"></i>${sNeg ? `<b class="sl-zero" style="left:${sZ.toFixed(1)}%"></b>` : ""}`; };
   add("Revenue", `<div style="display:flex;align-items:baseline;gap:24px;flex-wrap:wrap"><p class="sl-big">${f(c.revenue)}</p><p class="sl-sub"><span class="${c.revenue >= c.revenuePrior ? "up" : "down"}">${yoyStr(c.revenue, c.revenuePrior)}</span> vs ${f(c.revenuePrior)} in ${c.fyPrior}</p></div>
     <p class="lbl" style="font-size:18px">${esc(c.sourceTitle)}</p><div class="sl-rows">${c.sources.map(([n, v]) => `<div class="sl-row"><span>${esc(n)}</span><div class="sl-track">${sBar(v)}</div><b>${f(v)} · ${pctOf(c, v)}</b></div>`).join("")}</div>`, sc[1].say, sc[1].cap);
-  const parts = [[c.cogsLabel.replace("*", ""), c.cogs, "var(--node-neg)"]].concat(c.opex.map((o, i) => [o[0], o[1], i % 2 ? "var(--flow-neg)" : "color-mix(in srgb, var(--flow-neg) 60%, var(--surface))"])).concat(c.opIncome > 0 ? [["Operating income", c.opIncome, "var(--node-pos)"]] : []);
+  const parts = [[c.cogsLabel.replace("*", ""), c.cogs, "var(--node-neg)"]].concat(c.opex.map((o, i) => [o[0], o[1], i % 2 ? "var(--flow-neg)" : "color-mix(in srgb, var(--flow-neg) 60%, var(--surface))"])).concat(c.opIncome > 0 ? [[plName(c), c.opIncome, "var(--node-pos)"]] : []);
   const denomS = Math.max(c.revenue, parts.reduce((a, q) => a + q[1], 0));
-  add("Where each dollar went", `<h3 class="sl-h">${c.opIncome > 0 ? `${pctOf(c, c.opIncome)} of revenue became operating income` : `Costs exceeded revenue: operating margin ${pctOf(c, c.opIncome)}`}</h3><div class="sl-stack">${parts.map(([n, v, col]) => `<i style="display:block;width:${(v / denomS * 100).toFixed(2)}%;background:${col}"></i>`).join("")}</div>
+  add("Where each dollar went", `<h3 class="sl-h">${c.opIncome > 0 ? `${pctOf(c, c.opIncome)} of revenue became ${plName(c).toLowerCase()}` : `Costs exceeded revenue: ${mgName(c).toLowerCase()} ${pctOf(c, c.opIncome)}`}</h3><div class="sl-stack">${parts.map(([n, v, col]) => `<i style="display:block;width:${(v / denomS * 100).toFixed(2)}%;background:${col}"></i>`).join("")}</div>
     <div class="sl-legend">${parts.map(([n, v, col]) => `<div><i style="background:${col}"></i><p><span>${esc(n)}</span><b>${f(v)} · ${pctOf(c, v)}</b></p></div>`).join("")}</div>`, sc[2].say, sc[2].cap);
   const rows = (items) => `<div class="tablewrap"><table><thead><tr><th></th><th>${c.fyPrior}</th><th>${c.fy}</th><th>Change</th></tr></thead><tbody>${items.map(([l, cur, prior, kind]) => { const y = yoy(cur, prior); return `<tr><td>${esc(l)}</td><td class="${prior < 0 ? "down" : ""}">${money(c, prior, kind)}</td><td>${money(c, cur, kind)}</td><td class="${y === null || y >= 0 ? "up" : "down"}">${y === null ? ((prior < 0 || cur < 0) ? fromLoss(c, prior, cur) : "n/m") : yoyStr(cur, prior)}</td></tr>`; }).join("")}</tbody></table></div>`;
-  add("Profitability", `<h3 class="sl-h">${c.netIncome < 0 ? "Net loss" : "Net income"} ${f(c.netIncome)}</h3>${rows([[c.gpLabel.replace("*", ""), gp, c.gpPrior], ["Operating income", c.opIncome, c.opIncomePrior], [c.netLabel, c.netIncome, c.netIncomePrior]])}`, sc[3].say, sc[3].cap);
+  add("Profitability", `<h3 class="sl-h">${c.netIncome < 0 ? "Net loss" : "Net income"} ${f(c.netIncome)}</h3>${rows([[c.gpLabel.replace("*", ""), gp, c.gpPrior], [plName(c), c.opIncome, c.opIncomePrior], [c.netLabel, c.netIncome, c.netIncomePrior]])}`, sc[3].say, sc[3].cap);
   if (c.segments) {
+    const segName = c.segments.labels ? c.segments.labels[0] : c.segments.items.length > 1 ? "Operating income" : plName(c);
     const segs = segItems(c), lines = segs.map(s => { const {mc, d} = segMargins(s), y2 = yoy(s.oi, s.oiPrior);
-      return `${s.name}: revenue ${money(c, s.rev)} (${yoyStr(s.rev, s.revPrior)}), operating income ${money(c, s.oi)} (${y2 === null ? fromLoss(c, s.oiPrior, s.oi) : yoyStr(s.oi, s.oiPrior)}), margin ${mc.toFixed(1)}% (${ppStr(d)}).`; });
-    add("Segment results", `<h3 class="sl-h">Operating income and margin by segment</h3><div class="tablewrap"><table><thead><tr><th>Segment</th><th>Revenue</th><th>YoY</th><th>Op. income</th><th>YoY</th><th>Margin</th><th>Change</th></tr></thead><tbody>${segs.map(s => { const {mc, d} = segMargins(s), y2 = yoy(s.oi, s.oiPrior);
+      return `${s.name}: revenue ${money(c, s.rev)} (${yoyStr(s.rev, s.revPrior)}), ${(segL(c, s) || ["Operating income"])[0].toLowerCase()} ${money(c, s.oi)} (${y2 === null ? fromLoss(c, s.oiPrior, s.oi) : yoyStr(s.oi, s.oiPrior)}), margin ${mc.toFixed(1)}% (${ppStr(d)}).`; });
+    add("Segment results", `<h3 class="sl-h">${esc(segName)} and margin by segment</h3><div class="tablewrap"><table><thead><tr><th>Segment</th><th>Revenue</th><th>YoY</th><th>${esc(segName === "Operating income" ? "Op. income" : segName)}</th><th>YoY</th><th>Margin</th><th>Change</th></tr></thead><tbody>${segs.map(s => { const {mc, d} = segMargins(s), y2 = yoy(s.oi, s.oiPrior);
       return `<tr><td>${esc(s.name)}</td><td>${money(c, s.rev)}</td><td class="up">${yoyStr(s.rev, s.revPrior)}</td><td>${money(c, s.oi)}</td><td class="${y2 === null || y2 >= 0 ? "up" : "down"}">${y2 === null ? fromLoss(c, s.oiPrior, s.oi) : yoyStr(s.oi, s.oiPrior)}</td><td>${segPct(mc)}</td><td class="${d >= 0 ? "up" : "down"}">${ppStr(d)}</td></tr>`; }).join("")}</tbody></table></div><p class="sl-sub" style="font-size:20px">${esc(c.segments.note)}</p>`,
       "Segment results. " + sayify(lines.join(" ")), lines.join(" "));
   }
@@ -3211,7 +3249,7 @@ function searchLibrary(q){
   if (LIBRARY[tk]) return [LIBRARY[tk]];
   if (ALIASES[tk] && LIBRARY[ALIASES[tk]]) return [LIBRARY[ALIASES[tk]]];
   const nq = norm(raw); if (!nq) return [];
-  const NAME_ALIASES = {"google":"GOOG","facebook":"META","instagram":"META","jp morgan":"JPM","chase":"JPM","j j":"JNJ","johnson and johnson":"JNJ","p g":"PG","procter and gamble":"PG","exxon mobil":"XOM","sam s club":"WMT","aws":"AMZN","chatgpt":null};
+  const NAME_ALIASES = {"google":"GOOG","facebook":"META","instagram":"META","jp morgan":"JPM","chase":"JPM","j j":"JNJ","johnson and johnson":"JNJ","p g":"PG","procter and gamble":"PG","exxon mobil":"XOM","sam s club":"WMT","aws":"AMZN","chatgpt":null,"equity residential":"VMRK"};
   if (NAME_ALIASES[nq] && LIBRARY[NAME_ALIASES[nq]]) return [LIBRARY[NAME_ALIASES[nq]]];
   const all = Object.values(LIBRARY);
   const exact = all.filter(c => norm(c.name) === nq || norm(c.short) === nq);
