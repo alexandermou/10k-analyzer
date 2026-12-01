@@ -915,9 +915,6 @@ body.home .sitefoot{display:flex;justify-content:center;gap:20px;padding:0 16px 
 
 <script>
 /* ---------------- Library data (each entry from that company's Form 10-K) ---------------- */
-/* preview only: corrected pages, shown here until published */
-const FIXC = new Set(["ABBV","ABT","ACDC","ACR","ADTN","AGEN","AGM","AGO","AHRT","AII","AIZ","ALLY","AM","AMPY","ANNX","APAM","APEI","AR","ARE","AROC","ASB","ASIC","AUB","BAM","BANC","BCBP","BDN","BEN","BFST","BGC","BHRB","BIDU","BILI","BKU","BKV","BLND","BMBL","BNL","BNY","BOH","BOKF","BPOP","BRKR","BRO","BRSP","BRT","BUSE","BV","BWB","CASK","CBL","CBOE","CCNE","CENX","CFBK","CFR","CHCO","CHCT","CHH","CLDT","CMCO","CME","CNK","CNOB","CNXC","CON","COP","CORT","CORZ","CPT","CRH","CRI","CRK","CRSR","CTAS","CTMX","CTRE","CUBI","CVBF","D","DEA","DEI","DFH","DIN","DINO","DNUT","DOC","DOUG","DRH","DTE","EE","EFSC","EG","EHC","EIX","ELDN","ELS","EOSE","EPD","EPRT","ESAB","EVI","EXR","FANG","FBIZ","FBNC","FBRT","FCNCA","FDX","FELE","FGBI","FHI","FHN","FINW","FISI","FITB","FLG","FLOC","FLY","FOUR","FPI","FRME","FSBW","FULT","GATX","GHC","GIC","GLPI","GM","GPI","GYRE","HAFC","HASI","HBAN","HCI","HE","HNGE","HP","HPK","HPP","HRB","HTB","HUBB","INVH","ISTR","JBGS","JCAP","KBH","KEY","KFY","KGS","KODK","KR","KRC","KWY","LAZ","LBRX","LEN","LFCR","LION","LMNR","LNG","LOB","LTC","LUCD","LUV","LXP","MAA","MAC","MBI","MBIN","MC","MGM","MGY","MNSB","MO","MPC","MVBF","NBHC","NBR","NEU","NEWT","NEXT","NPB","NRGV","NSC","NTRS","NUE","NVCT","ODC","OHI","OLN","ONB","ONDS","ONIT","OSG","OUT","PCG","PCT","PDLB","PENG","PH","PINE","PKG","PLOW","PMT","PNFP","POOL","PPHC","PPL","PSA","PSMT","PSTL","PSX","PTRN","Q","QSR","RBA","RES","REXR","RF","RLJ","ROK","ROOT","RPM","RRC","SABS","SEI","SHEN","SLG","SLNH","SMCI","SNDA","SNX","SPNT","SR","STLN","STUB","SUI","SUN","SYF","TCBI","TCBX","TFIN","THC","THRD","TPG","TRGP","TRNO","TROW","TRV","TW","TXNM","UBS","UMBF","UNIT","VIRT","VLO","VLY","VMI","VNOM","VRTS","VST","VYX","WAB","WAFD","WAL","WBD","WCC","WD","WSBC","WSO","WT","WTFC","WTM","WTRG","WYFI","XPOF","XRN","YMM","ZION","ZURA","ZVRA"]), FIXQ = new Set(["CRK", "MBI", "WTRG"]);
-const dataUrl = (kind, t) => `data/${(kind === "companies" ? FIXC : FIXQ).has(t) ? "preview/fix/" : ""}${kind}/${encodeURIComponent(t)}.json`;
 const LIBRARY = {};   // filled from data/index.json; full entries load from data/companies/TICKER.json when opened
 const FULL = new Set();
 async function loadIndex(){
@@ -958,7 +955,7 @@ const mgName = c => c.totalLabels ? c.totalLabels[1] : "Operating margin";
 const pending = {};
 function loadCompany(t){
   if (FULL.has(t)) return Promise.resolve(LIBRARY[t]);
-  if (!pending[t]) pending[t] = fetch(dataUrl("companies", t)).then(r => { if (!r.ok) throw new Error("company"); return r.json(); })
+  if (!pending[t]) pending[t] = fetch(`data/companies/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("company"); return r.json(); })
     .then(c => { LIBRARY[t] = nameProfit(c); FULL.add(t); return c; }).finally(() => { delete pending[t]; });
   return pending[t];
 }
@@ -968,7 +965,7 @@ function loadCompany(t){
 const QUARTERS = {}, qPending = {};
 function loadQuarters(t){
   if (QUARTERS[t]) return Promise.resolve(QUARTERS[t]);
-  if (!qPending[t]) qPending[t] = fetch(dataUrl("quarters", t)).then(r => { if (!r.ok) throw new Error("quarters"); return r.json(); })
+  if (!qPending[t]) qPending[t] = fetch(`data/quarters/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("quarters"); return r.json(); })
     .then(d => { d.quarters.forEach(nameProfit); QUARTERS[t] = d.quarters; return d.quarters; }).finally(() => { delete qPending[t]; });
   return qPending[t];
 }
@@ -2755,7 +2752,7 @@ async function watchFigures(list){
   await Promise.all(list.map(async t => {
     if (!(t in QFIG)) {
       QFIG[t] = null;
-      try { const r = await fetch(dataUrl("quarters", t)); if (r.ok) {     // companies without quarter tabs have no file
+      try { const r = await fetch(`data/quarters/${encodeURIComponent(t)}.json`); if (r.ok) {     // companies without quarter tabs have no file
         const qs = (await r.json()).quarters, q = qs.slice().sort((a, b) => (a.filedDate || "").localeCompare(b.filedDate || "") || (a.end || "").localeCompare(b.end || "")).pop();
         QFIG[t] = {ticker: t, name: q.name, period: q.fy.toLowerCase().replace(/\s+/g, "-"), m: figuresOf(q)}; } } catch (e) {}
     }
