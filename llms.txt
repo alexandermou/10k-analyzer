@@ -172,6 +172,7 @@
 - [TRCX](https://10kdecoder.com/ipo/TRCX.html)
 - [TRXB](https://10kdecoder.com/ipo/TRXB.html)
 - [UCSBU](https://10kdecoder.com/ipo/UCSBU.html)
+- [UPX](https://10kdecoder.com/ipo/UPX.html)
 - [VAT](https://10kdecoder.com/ipo/VAT.html)
 - [VME](https://10kdecoder.com/ipo/VME.html)
 - [VVVV](https://10kdecoder.com/ipo/VVVV.html)
