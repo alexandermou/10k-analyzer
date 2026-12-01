@@ -1396,7 +1396,7 @@ function qoqChip(cur, prev, dir, label){
   if (cur < 0) return {t: (/cash flow/i.test(label || "") ? "Turned negative" : "Swung to a loss") + " QoQ", cls: "down"};
   return {t: "n/m QoQ", cls: "flat"};
 }
-const ppQoQ = (c, cur, prev) => { const d = (cur / c.revenue - prev / c.prevQ.revenue) * 100; return {t: ppStr(d) + " QoQ", cls: Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}; };
+const ppQoQ = (c, cur, prev) => { if (!(c.revenue > 0 && c.prevQ.revenue > 0)) return {t: "n/m QoQ", cls: "flat"}; const d = (cur / c.revenue - prev / c.prevQ.revenue) * 100; return {t: ppStr(d) + " QoQ", cls: Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}; };
 function barCard(c, it){
   if (c.quarter && it.prevQ !== undefined && c.prevQ) return barCardQ(c, it);
   { const ch = chipFor(it);   /* every 10-K card: headline value, chip, then the sparkline or a "No chart because…" note */
@@ -1648,9 +1648,9 @@ function segChange(cur, prior, c){
   if (y === null) return (prior < 0 || cur < 0) ? `<span class="chip ${cur > prior ? "up" : "down"}">${fromLoss(c, prior, cur)}</span>` : `<span class="chip flat">n/m</span>`;
   return `<span class="chip ${y >= 0 ? "up" : "down"}">${yoyStr(cur, prior)}</span>`;
 }
-const segPct = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+const segPct = v => !isFinite(v) ? "n/m" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
 function segMargins(s){ const mc = s.oi / s.rev * 100, mp = s.oiPrior / s.revPrior * 100; return {mc, mp, d: mc - mp}; }
-const ppStr = d => Math.abs(d) < 0.05 ? "0.0 pp" : (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1) + " pp";
+const ppStr = d => !isFinite(d) ? "n/m" : Math.abs(d) < 0.05 ? "0.0 pp" : (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1) + " pp";
 /* Total company first, then the segments (a single-segment company is its own total) */
 function segItems(c){
   const items = c.segments.items;
@@ -1689,7 +1689,7 @@ function segBig(c, which){
       const note = (x => x && x.callout ? `<p class="sub">${x.callout}</p>` : "")(c.sections.find(x => x.type === "quarters"));   // e.g. the backlog note on the revenue card; shown in full screen only
       const card = (lab, big, chips, sp, sub) => `<div class="card sp-card"><div class="barhead"><p>${lab}</p></div><p class="big">${big} <small>${per}</small></p><div class="chips">${chips}</div>${sub || ""}${sp}</div>`;
       const mBig = !(s.rev > 0) || Math.abs(mc) > 1000 ? "n/m" : segPct(mc);
-      const mChips = !(s.rev > 0) || Math.abs(mc) > 1000 ? `<span class="chip flat">${s.rev > 0 ? "revenue too small" : "no revenue"}</span>` : `<span class="chip ${Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}">${Math.abs(d) > 100 ? "from " + segPct(mp) : ppStr(d) + " YoY"}</span>${qM}`;
+      const mChips = !(s.rev > 0) || Math.abs(mc) > 1000 ? `<span class="chip flat">${s.rev > 0 ? "revenue too small" : "no revenue"}</span>` : `<span class="chip ${!isFinite(d) || Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}">${!(s.revPrior > 0) ? "no year-ago revenue" : Math.abs(d) > 100 ? "from " + segPct(mp) : ppStr(d) + " YoY"}</span>${qM}`;
       return card("Revenue", money(c, s.rev), yo(chip(s.rev, s.revPrior)) + qRev, tsp(s, "rev"), note)
         + card(esc(plName(c, s.oi)), money(c, s.oi), yo(chip(s.oi, s.oiPrior)) + qOi, tsp(s, "op"))
         + card(esc(mgName(c)), mBig, mChips, tsp(s, "om"));
@@ -1697,7 +1697,7 @@ function segBig(c, which){
     return `<div class="card seg-card${s.total ? " total wide" : ""}">${s.total ? "" : `<p class="seg-name">${esc(s.name)}</p>`}<div class="seg-metrics">
       <div class="seg-metric"><span class="lbl">Revenue</span><div class="seg-val"><b>${money(c, s.rev)}</b>${V(yo(chip(s.rev, s.revPrior)) + qRev)}</div>${tsp(s, "rev")}</div>
       <div class="seg-metric"><span class="lbl">${s.total ? plName(c, s.oi) : segL(c, s) ? segL(c, s)[0] : (s.oi < 0 ? "Operating loss" : "Operating income")}</span><div class="seg-val"><b>${money(c, s.oi)}</b>${V(yo(chip(s.oi, s.oiPrior)) + qOi)}</div>${tsp(s, "op")}</div>
-      <div class="seg-metric"><span class="lbl">${segL(c, s) ? segL(c, s)[1] : "Operating margin"}</span><div class="seg-val">${!(s.rev > 0) || Math.abs(mc) > 1000 ? `<b>n/m</b><span class="chip flat">${s.rev > 0 ? "revenue too small" : "no revenue"}</span>` : `<b>${segPct(mc)}</b>${V(`<span class="chip ${Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}">${Math.abs(d) > 100 ? "from " + segPct(mp) : ppStr(d) + " YoY"}</span>${qM}`)}`}</div>${tsp(s, "om")}</div></div>
+      <div class="seg-metric"><span class="lbl">${segL(c, s) ? segL(c, s)[1] : "Operating margin"}</span><div class="seg-val">${!(s.rev > 0) || Math.abs(mc) > 1000 ? `<b>n/m</b><span class="chip flat">${s.rev > 0 ? "revenue too small" : "no revenue"}</span>` : `<b>${segPct(mc)}</b>${V(`<span class="chip ${!isFinite(d) || Math.abs(d) < 0.05 ? "flat" : d >= 0 ? "up" : "down"}">${!(s.revPrior > 0) ? "no year-ago revenue" : Math.abs(d) > 100 ? "from " + segPct(mp) : ppStr(d) + " YoY"}</span>${qM}`)}`}</div>${tsp(s, "om")}</div></div>
     </div>`; }).join("");
 }
 function segCards(c){
@@ -1705,7 +1705,7 @@ function segCards(c){
     return `<div class="card"><p class="seg-name">${esc(s.name)}</p><div class="tablewrap"><table class="segtable"><thead><tr><th></th><th>${yr(c.fy)}</th><th>${yr(c.fyPrior)}</th><th>Change</th></tr></thead><tbody>
       <tr><td>Revenue</td><td>${money(c, s.rev)}</td><td>${money(c, s.revPrior)}</td><td>${segChange(s.rev, s.revPrior, c)}</td></tr>
       <tr><td>${segL(c, s) ? segL(c, s)[0] : "Operating income"}</td><td>${money(c, s.oi)}</td><td class="${s.oiPrior < 0 ? "down" : ""}">${money(c, s.oiPrior)}</td><td>${segChange(s.oi, s.oiPrior, c)}</td></tr>
-      <tr class="key"><td>${segL(c, s) ? segL(c, s)[1] : "Operating margin"}</td><td>${segPct(mc)}</td><td>${segPct(mp)}</td><td><span class="chip ${d >= 0 ? "up" : "down"}">${ppStr(d)}</span></td></tr>
+      <tr class="key"><td>${segL(c, s) ? segL(c, s)[1] : "Operating margin"}</td><td>${segPct(mc)}</td><td>${segPct(mp)}</td><td><span class="chip ${!isFinite(d) ? "flat" : d >= 0 ? "up" : "down"}">${ppStr(d)}</span></td></tr>
     </tbody></table></div></div>`; }).join("");
 }
 /* Risks and Strategy: the 10-K's own risk-factor and strategy headings, shortened to one line each (build_risk_strategy.py) */
@@ -2306,9 +2306,9 @@ function buildSlides(c){
   if (c.segments) {
     const segName = c.segments.labels ? c.segments.labels[0] : c.segments.items.length > 1 ? "Operating income" : plName(c);
     const segs = segItems(c), lines = segs.map(s => { const {mc, d} = segMargins(s), y2 = yoy(s.oi, s.oiPrior);
-      return `${s.name}: revenue ${money(c, s.rev)} (${yoyStr(s.rev, s.revPrior)}), ${(segL(c, s) || ["Operating income"])[0].toLowerCase()} ${money(c, s.oi)} (${y2 === null ? fromLoss(c, s.oiPrior, s.oi) : yoyStr(s.oi, s.oiPrior)}), margin ${mc.toFixed(1)}% (${ppStr(d)}).`; });
+      return `${s.name}: revenue ${money(c, s.rev)} (${yoyStr(s.rev, s.revPrior)}), ${(segL(c, s) || ["Operating income"])[0].toLowerCase()} ${money(c, s.oi)} (${y2 === null ? fromLoss(c, s.oiPrior, s.oi) : yoyStr(s.oi, s.oiPrior)}), margin ${segPct(mc)} (${ppStr(d)}).`; });
     add("Segment results", `<h3 class="sl-h">${esc(segName)} and margin by segment</h3><div class="tablewrap"><table><thead><tr><th>Segment</th><th>Revenue</th><th>YoY</th><th>${esc(segName === "Operating income" ? "Op. income" : segName)}</th><th>YoY</th><th>Margin</th><th>Change</th></tr></thead><tbody>${segs.map(s => { const {mc, d} = segMargins(s), y2 = yoy(s.oi, s.oiPrior);
-      return `<tr><td>${esc(s.name)}</td><td>${money(c, s.rev)}</td><td class="up">${yoyStr(s.rev, s.revPrior)}</td><td>${money(c, s.oi)}</td><td class="${y2 === null || y2 >= 0 ? "up" : "down"}">${y2 === null ? fromLoss(c, s.oiPrior, s.oi) : yoyStr(s.oi, s.oiPrior)}</td><td>${segPct(mc)}</td><td class="${d >= 0 ? "up" : "down"}">${ppStr(d)}</td></tr>`; }).join("")}</tbody></table></div><p class="sl-sub" style="font-size:20px">${esc(c.segments.note)}</p>`,
+      return `<tr><td>${esc(s.name)}</td><td>${money(c, s.rev)}</td><td class="up">${yoyStr(s.rev, s.revPrior)}</td><td>${money(c, s.oi)}</td><td class="${y2 === null || y2 >= 0 ? "up" : "down"}">${y2 === null ? fromLoss(c, s.oiPrior, s.oi) : yoyStr(s.oi, s.oiPrior)}</td><td>${segPct(mc)}</td><td class="${!isFinite(d) ? "" : d >= 0 ? "up" : "down"}">${ppStr(d)}</td></tr>`; }).join("")}</tbody></table></div><p class="sl-sub" style="font-size:20px">${esc(c.segments.note)}</p>`,
       "Segment results. " + sayify(lines.join(" ")), lines.join(" "));
   }
   if (hasCash) add("Cash flow", `<h3 class="sl-h">Free cash flow ${f(cashSec[2].cur)}</h3>${rows(cashSec.map(i => [i.label, i.cur, i.prior, i.money]))}`, sc[4].say, sc[4].cap);
