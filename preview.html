@@ -916,8 +916,8 @@ body.home .sitefoot{display:flex;justify-content:center;gap:20px;padding:0 16px 
 <script>
 /* ---------------- Library data (each entry from that company's Form 10-K) ---------------- */
 /* preview only: corrected pages, shown here until published */
-const FIXC = new Set(["SKM","BLK","NGS","AESI","CLSK","RMR","AREC","MAGN","RJF","SNEX"]);
-const FIXQ = new Set(["BLK","AESI","RMR","RJF","SNEX"]);
+const FIXC = new Set(["SKM","BLK","NGS","AESI","CLSK","RMR","AREC","MAGN","RJF","SNEX","HP"]);
+const FIXQ = new Set(["BLK","AESI","RMR","RJF","SNEX","HP"]);
 const dataUrl = (kind, t) => `data/${(kind === "companies" ? FIXC : FIXQ).has(t) ? "preview/fix/" : ""}${kind}/${encodeURIComponent(t)}.json`;
 const LIBRARY = {};   // filled from data/index.json; full entries load from data/companies/TICKER.json when opened
 const FULL = new Set();
