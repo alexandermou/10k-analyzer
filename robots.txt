@@ -3,53 +3,66 @@
 User-agent: *
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: CCBot
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /preview.html
+Disallow: /preview-blog/
 
 Sitemap: https://10kdecoder.com/sitemap.xml
