@@ -1,0 +1,139 @@
+{
+ "ticker": "NVDA",
+ "asOf": "Dec 2, 2026",
+ "headline": "NVIDIA's fiscal Q3 2027 (quarter ended Oct 25, 2026) beat its own forecast. The Q4 forecast assumes no China data center compute revenue.",
+ "kpis": [
+  {
+   "label": "Q3 FY27 revenue",
+   "value": "$115.8B",
+   "note": "Up 103% from a year ago. Company release, Nov 17, 2026."
+  },
+  {
+   "label": "Q4 FY27 revenue guidance",
+   "value": "$130.0B ±3%",
+   "note": "The quarter has an extra week. Company release, Nov 17, 2026."
+  },
+  {
+   "label": "Data Center revenue",
+   "value": "$107.6B",
+   "note": "Up 110% year over year, about 93% of revenue."
+  },
+  {
+   "label": "Non-GAAP EPS",
+   "value": "$2.68",
+   "note": "Gross margin 74.9%. Company release."
+  }
+ ],
+ "series": {
+  "title": "Quarterly revenue, $ billions",
+  "max": 140,
+  "items": [
+   {
+    "label": "Q3 FY26",
+    "value": 57.0,
+    "text": "57.0"
+   },
+   {
+    "label": "Q2 FY27",
+    "value": 96.2,
+    "text": "96.2"
+   },
+   {
+    "label": "Q3 FY27",
+    "value": 115.8,
+    "text": "115.8"
+   },
+   {
+    "label": "Q4 FY27 guide",
+    "range": [
+     126.1,
+     133.9
+    ],
+    "guide": true,
+    "text": "130.0 ±3%"
+   }
+  ],
+  "note": "Dashed bar is the company's guidance range, not a result. Source: NVIDIA Q3 FY27 results release."
+ },
+ "views": {
+  "asOf": "Dec 2, 2026",
+  "min": 80,
+  "max": 380,
+  "span": [
+   100,
+   360
+  ],
+  "markers": [
+   {
+    "v": 100,
+    "label": "$100",
+    "sub": "Lowest target",
+    "side": "top"
+   },
+   {
+    "v": 266,
+    "label": "$266",
+    "sub": "Average, 38 analysts",
+    "side": "top"
+   },
+   {
+    "v": 303,
+    "label": "$303",
+    "sub": "Average, other source",
+    "side": "bottom"
+   },
+   {
+    "v": 360,
+    "label": "$360",
+    "sub": "Highest target",
+    "side": "top"
+   }
+  ],
+  "summary": "Both aggregators describe the consensus rating as Strong Buy. One poll counts 58 Buy, 2 Hold and 1 Sell ratings.",
+  "disagree": "The two averages differ because the sources cover different analysts and dates. Some firms cut targets after the CEO resigned on Nov 11 and before he was reinstated on Nov 23."
+ },
+ "risks": [
+  {
+   "h": "China",
+   "t": "Guidance assumes zero China data center compute revenue. U.S. export limits and Chinese restrictions on imports both apply."
+  },
+  {
+   "h": "Leadership",
+   "t": "CEO Jensen Huang resigned on Nov 11 and was reinstated on Nov 23, 2026 (company 8-K). The CFO served as interim CEO in between."
+  },
+  {
+   "h": "Customer spending",
+   "t": "About 93% of revenue is Data Center, so a pause in cloud and AI spending would weigh on results."
+  },
+  {
+   "h": "Competition",
+   "t": "AMD, Intel and Chinese chipmakers compete in AI accelerators."
+  }
+ ],
+ "sources": [
+  {
+   "label": "NVIDIA Q3 FY27 results release",
+   "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/",
+   "date": "Nov 17, 2026",
+   "kind": "company"
+  },
+  {
+   "label": "NVIDIA 8-K, Huang reinstated",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nov23pressrelease.htm",
+   "date": "Nov 23, 2026",
+   "kind": "sec"
+  },
+  {
+   "label": "StockAnalysis, analyst forecasts",
+   "url": "https://stockanalysis.com/stocks/NVDA/forecast",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  },
+  {
+   "label": "Investing.com, consensus estimates",
+   "url": "https://au.investing.com/equities/nvidia-corp-consensus-estimates",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  }
+ ]
+}

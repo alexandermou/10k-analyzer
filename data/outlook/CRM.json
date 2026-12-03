@@ -1,0 +1,126 @@
+{
+ "ticker": "CRM",
+ "asOf": "Dec 2, 2026",
+ "headline": "Salesforce reported fiscal Q3 2027 on Dec 2, 2026 and raised its full-year revenue guidance slightly.",
+ "kpis": [
+  {
+   "label": "Q3 FY27 revenue",
+   "value": "$11.6B",
+   "note": "Up 13%, including $470M from Informatica. Company release."
+  },
+  {
+   "label": "FY27 revenue guidance",
+   "value": "$46.25–46.40B",
+   "note": "Raised. Up 11% to 12%. Includes a little over 3 points from Informatica."
+  },
+  {
+   "label": "Q4 FY27 revenue guidance",
+   "value": "$12.14–12.29B",
+   "note": "Up 8% to 10%."
+  },
+  {
+   "label": "Non-GAAP EPS",
+   "value": "$4.14",
+   "note": "Up 27%. Free cash flow $1.5B, down 33%."
+  }
+ ],
+ "series": {
+  "title": "Revenue growth, year over year, %",
+  "max": 15,
+  "items": [
+   {
+    "label": "Q3 FY27 actual",
+    "value": 13,
+    "text": "13%"
+   },
+   {
+    "label": "Q4 FY27 guide",
+    "range": [
+     8,
+     10
+    ],
+    "guide": true,
+    "text": "8–10%"
+   },
+   {
+    "label": "FY27 guide",
+    "range": [
+     11,
+     12
+    ],
+    "guide": true,
+    "text": "11–12%"
+   }
+  ],
+  "note": "Dashed bars are the company's guidance ranges, not results. Source: Salesforce Q3 FY27 earnings release."
+ },
+ "views": {
+  "asOf": "Dec 2, 2026",
+  "min": 150,
+  "max": 420,
+  "span": [
+   165,
+   400
+  ],
+  "markers": [
+   {
+    "v": 165,
+    "label": "$165",
+    "sub": "Lowest target",
+    "side": "top"
+   },
+   {
+    "v": 193,
+    "label": "~$193",
+    "sub": "Share price before earnings",
+    "side": "bottom"
+   },
+   {
+    "v": 281,
+    "label": "$281",
+    "sub": "Average, 55 analysts",
+    "side": "top"
+   },
+   {
+    "v": 400,
+    "label": "$400",
+    "sub": "Highest target",
+    "side": "top"
+   }
+  ],
+  "summary": "The consensus rating is Buy in one poll of 55 analysts. Averages across aggregators run from $274 to $285.",
+  "disagree": "No post-earnings share price was available, so no upside figure is shown. Several firms raised targets after the report and some had cut them before it."
+ },
+ "risks": [
+  {
+   "h": "Competition",
+   "t": "Microsoft, Oracle and AI-native vendors all sell AI-enabled business software."
+  },
+  {
+   "h": "Cash flow",
+   "t": "Free cash flow fell 33% while revenue grew 13%."
+  },
+  {
+   "h": "Acquired growth",
+   "t": "Informatica adds more than 3 points of full-year growth."
+  },
+  {
+   "h": "Slower growth ahead",
+   "t": "Q4 guidance of 8% to 10% compares with 13% in Q3. Currency and IT budgets both matter."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Salesforce Q3 FY27 earnings release",
+   "url": "",
+   "date": "Dec 2, 2026",
+   "kind": "company"
+  },
+  {
+   "label": "Analyst targets: StockAnalysis (S&P Global), MarketBeat, Zacks, Public.com, Investing.com",
+   "url": "",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  }
+ ]
+}

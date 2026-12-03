@@ -699,6 +699,16 @@ body.home .sitefoot{display:flex;justify-content:center;gap:20px;padding:0 16px 
 .faq a{color:var(--navy)}
 .faq .src{font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Outlook tab */
+.ol{display:flex;flex-direction:column;gap:22px}.ol-note{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.ol-h{margin:0 0 8px;font-size:20px}.ol-src{color:var(--muted);font-size:13px;line-height:1.45;margin:4px 0}.ol section p{margin:6px 0}
+.ol-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.ol-kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}.ol-kpi b{display:block;font-size:26px;line-height:1.1;margin:4px 0}.ol-kpi small{color:var(--muted);font-size:13px}
+.ol-rows{display:grid;gap:10px}.ol-row{display:grid;grid-template-columns:minmax(80px,170px) minmax(0,1fr) minmax(48px,auto);gap:10px;align-items:center;font-size:14px}.ol-track{position:relative;height:24px;background:var(--sunk);border-radius:4px}.ol-fill{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:4px}.ol-fill.guide{background:var(--surface);border:2px dashed var(--bar);box-sizing:border-box}
+.ol-scale{position:relative;height:190px;margin:8px 40px 0}.ol-axis,.ol-span{position:absolute;top:100px;height:6px;border-radius:3px}.ol-axis{left:0;right:0;background:var(--sunk)}.ol-span{background:var(--bar2)}
+.ol-mk{position:absolute;width:84px;transform:translateX(-50%);text-align:center;font-size:12px;line-height:1.25;color:var(--muted)}.ol-mk b{display:block;font-size:14px;color:var(--ink)}.ol-mk.top{top:0}.ol-mk.bot{top:136px}.ol-mk i{position:absolute;left:50%;border-left:2px solid var(--muted)}
+.ol-risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.ol-risks div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.ol-srcs{margin:0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.7}.ol-tag{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--muted);vertical-align:middle}.ol-tag.tp{background:var(--accent-soft);color:var(--accent)}
+
 </style>
 <nav class="topicons" aria-label="Site"><a href="#watchlist" id="wlIcon" aria-label="Watchlist" title="Watchlist"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg></a><a href="#" id="closeIcon" aria-label="Close" title="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a><a href="#" id="searchToggle" role="button" aria-label="Search for a company" aria-expanded="false" title="Search"><svg class="i-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><svg class="i-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></a><a href="./" id="homeIcon" aria-label="Home" title="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></a><div class="hmenu"><button type="button" class="hm-btn" id="menuBtn" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menuPanel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="hm-panel" id="menuPanel" hidden aria-label="Menu"><a href="#latest">Latest<b class="hm-n" id="mNew" hidden></b></a><a href="#upcoming">Upcoming<b class="hm-n" id="mUp" hidden></b></a><a href="#ipo">IPO<b class="hm-n" id="mIpo" hidden></b></a><a href="#watchlist">★ Watchlist<b class="hm-n" id="mWl" hidden></b></a><a href="c/index.html">All companies A–Z</a><a href="#faq">FAQ</a><a href="#add-tickers">Add tickers</a><a href="#layout-settings">Layout settings</a></nav></div></nav>
 
@@ -827,8 +837,8 @@ body.home .sitefoot{display:flex;justify-content:center;gap:20px;padding:0 16px 
     <div class="tabs" id="viewTabs" role="tablist" aria-label="Views">
       <button class="tab" role="tab" id="tab-infographic" data-view="infographic" aria-selected="true">Dashboard</button>
       <button class="tab" role="tab" id="tab-image" data-view="image" aria-selected="false">Infographic</button>
-      <button class="tab" role="tab" id="tab-media" data-view="media" aria-selected="false" aria-controls="mediaBar">Media</button>
       <button class="tab" role="tab" id="tab-report" data-view="report" aria-selected="false">Summary</button>
+      <button class="tab" role="tab" id="tab-outlook" data-view="outlook" aria-selected="false" hidden>Outlook</button>
     </div>
     <div id="view-image" role="tabpanel" aria-labelledby="tab-image" hidden>
       <div class="img-set"><p class="img-note"><span class="pz">Pinch to zoom for details.</span></p><a class="info-settings" href="#layout-settings">Settings</a></div>
@@ -841,6 +851,7 @@ body.home .sitefoot{display:flex;justify-content:center;gap:20px;padding:0 16px 
     </div>
     <div id="view-infographic" role="tabpanel" aria-labelledby="tab-infographic"></div>
     <div id="view-report" role="tabpanel" aria-labelledby="tab-report" hidden></div>
+    <div id="view-outlook" role="tabpanel" aria-labelledby="tab-outlook" hidden></div>
     <div class="media-bar" id="mediaBar" hidden>
       <div class="seg" role="group" aria-label="Media type">
         <button type="button" class="seg-btn" id="seg-slides" data-media="slides" aria-pressed="true">Slides</button>
@@ -2343,8 +2354,68 @@ $("#prevSlide").addEventListener("click", () => goSlide(-1));
 $("#nextSlide").addEventListener("click", () => goSlide(1));
 $("#stage").addEventListener("keydown", e => { if (e.target.closest("button")) return; if (e.key === "ArrowRight") { e.preventDefault(); goSlide(1); } if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(-1); } if (e.key === " ") { e.preventDefault(); $("#voSlide").click(); } });
 
+/* ---------------- Outlook tab ----------------
+   data/outlook/TICKER.json (listed in data/outlook/index.json). The only tab that uses sources other than SEC filings:
+   every figure carries its source and date, and views from other people are labeled as theirs. */
+const OUTLOOK = {}, OUTLOOK_SET = new Set();
+let outlookIdxP = null;
+function loadOutlookIndex(){
+  if (!outlookIdxP) outlookIdxP = fetch("data/outlook/index.json").then(r => r.ok ? r.json() : {tickers: []}).then(d => { (d.tickers || []).forEach(x => OUTLOOK_SET.add(x)); }).catch(() => {});
+  return outlookIdxP;
+}
+function loadOutlook(t){
+  if (OUTLOOK[t]) return Promise.resolve(OUTLOOK[t]);
+  return fetch(`data/outlook/${encodeURIComponent(t)}.json`).then(r => { if (!r.ok) throw new Error("outlook"); return r.json(); }).then(d => (OUTLOOK[t] = d));
+}
+const olPct = (v, lo, hi) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+const olLink = (u, label) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>` : esc(label);
+function olTag(kind){ return kind === "third-party" ? '<span class="ol-tag tp">Not from SEC filings</span>' : kind === "company" ? '<span class="ol-tag">Company release</span>' : '<span class="ol-tag">SEC filing</span>'; }
+function olRows(g){
+  const rows = (g.items || []).map(it => {
+    const hi = it.range ? it.range[1] : it.value, lo = it.range ? it.range[0] : 0;
+    const l = olPct(lo, 0, g.max), w = Math.max(1.5, olPct(hi, 0, g.max) - l);
+    return `<div class="ol-row"><span>${esc(it.label)}</span><div class="ol-track"><div class="ol-fill${it.guide ? " guide" : ""}" style="left:${l}%;width:${w}%"></div></div><b>${esc(it.text)}</b></div>`;
+  }).join("");
+  return `<h3 class="ol-h">${esc(g.title)}</h3><div class="ol-rows">${rows}</div>${g.note ? `<p class="ol-src">${esc(g.note)}</p>` : ""}`;
+}
+function olScale(v){
+  const lo = v.min, hi = v.max;
+  const mk = (v.markers || []).map(m => {
+    const x = olPct(m.v, lo, hi), top = m.side !== "bottom";
+    const stem = top ? `<i style="top:60px;height:40px"></i>` : `<i style="top:-36px;height:36px"></i>`;
+    return `<div class="ol-mk ${top ? "top" : "bot"}" style="left:${x}%"><b>${esc(m.label)}</b>${esc(m.sub || "")}${stem}</div>`;
+  }).join("");
+  const span = v.span ? `<div class="ol-span" style="left:${olPct(v.span[0], lo, hi)}%;width:${olPct(v.span[1], lo, hi) - olPct(v.span[0], lo, hi)}%"></div>` : "";
+  return `<div class="ol-scale"><div class="ol-axis"></div>${span}${mk}</div>`;
+}
+function renderOutlook(t){
+  const el = $("#view-outlook");
+  if (el.dataset.for === t && el.innerHTML) return;
+  el.innerHTML = '<p class="ol-src">Loading…</p>';
+  loadOutlook(t).then(d => {
+    if (state.ticker !== t) return;
+    const kp = (d.kpis || []).map(k => `<div class="ol-kpi"><span class="ol-src">${esc(k.label)}</span><b>${esc(k.value)}</b><small>${esc(k.note || "")}</small></div>`).join("");
+    const v = d.views;
+    const views = v ? `<section><h3 class="ol-h">Analyst views ${olTag("third-party")}</h3>
+      <p class="ol-src">These are other people's views, not ours and not a recommendation. Targets are 12-month price targets from the sources below, as of ${esc(v.asOf)}.</p>
+      ${olScale(v)}<p>${esc(v.summary || "")}</p>${v.disagree ? `<p class="ol-src">${esc(v.disagree)}</p>` : ""}</section>` : "";
+    const risks = (d.risks || []).map(r => `<div><b>${esc(r.h)}</b><br>${esc(r.t)}</div>`).join("");
+    const srcs = (d.sources || []).map(s => `<li>${olLink(s.url, s.label)} · ${esc(s.date || "")} ${olTag(s.kind)}</li>`).join("");
+    el.innerHTML = `<div class="ol">
+      <div class="ol-note"><b>Not financial advice.</b> The Outlook tab is the one place on 10KDecoder that also uses sources other than SEC filings. Every figure shows its source and date, and figures can be out of date.</div>
+      <p class="ol-src">As of ${esc(d.asOf)}. ${esc(d.headline || "")}</p>
+      <div class="ol-kpis">${kp}</div>
+      <section>${olRows(d.series)}</section>
+      ${views}
+      <section><h3 class="ol-h">What could go wrong</h3><div class="ol-risks">${risks}</div></section>
+      <section><h3 class="ol-h">Sources</h3><ul class="ol-srcs">${srcs}</ul></section>
+    </div>`;
+    el.dataset.for = t;
+  }).catch(() => { if (state.ticker === t) el.innerHTML = '<p class="ol-src">The outlook for this company could not be loaded. Try again.</p>'; });
+}
+
 /* ---------------- Shelf, routing ---------------- */
-const VIEWS = ["infographic", "image", "slides", "video", "report"];
+const VIEWS = ["infographic", "image", "report", "outlook"];   // Media (slides, video) is off the tab bar; its code stays until the change is published
 let state = {ticker: "AMZN", view: "infographic", media: "slides", period: ""};   // period: "" = annual report, else e.g. "q2-2026" 
 function renderSpines(){
   const sel = $("#pick");
@@ -2359,8 +2430,9 @@ function setView(v){
   const media = v === "slides" || v === "video";
   if (media) state.media = v;
   VIEWS.forEach(x => { $("#view-" + x).hidden = x !== v; });
-  ["infographic", "image", "media", "report"].forEach(x => $("#tab-" + x).setAttribute("aria-selected", x === (media ? "media" : v)));
+  ["infographic", "image", "report", "outlook"].forEach(x => $("#tab-" + x).setAttribute("aria-selected", x === v));
   if (v === "image") loadInfoImage();
+  if (v === "outlook") renderOutlook(state.ticker);
   $("#mediaBar").hidden = !media;
   ["slides", "video"].forEach(x => $("#seg-" + x).setAttribute("aria-pressed", x === v));
   if (v !== "video" && player.playing) stop(false);
@@ -2533,7 +2605,7 @@ async function openCompany(t, view, period){
   }
   const c = LIBRARY[t];
   const qs = c.quarters || [];
-  if (period === undefined) period = view && !["infographic", "image", "report"].includes(view) ? "" : latestPeriod(c);   // no tab asked for: the most recently filed report (report/media views are 10-K only)
+  if (period === undefined) period = view && !["infographic", "image", "report", "outlook"].includes(view) ? "" : latestPeriod(c);   // no tab asked for: the most recently filed report (report/media views are 10-K only)
   if (!qs.some(q => pid(q) === period)) period = "";
   let shown = c;
   if (period) {
@@ -2559,11 +2631,13 @@ async function openCompany(t, view, period){
   if (fresh) { loadSlides(c); loadVideo(c); }
   if (period) renderQReport(shown);
   else if (fresh || $("#view-report").dataset.for !== t) { renderReport(c); $("#view-report").dataset.for = t; }
-  $("#tab-media").hidden = !!period; $("#viewTabs").style.setProperty("--n", period ? 3 : 4);   // slides and video are for the annual report; every tab has a summary
+  await loadOutlookIndex(); if (seq !== openSeq) return;
+  const hasOutlook = OUTLOOK_SET.has(t);   // Outlook is a company-level tab; it shows only for companies that have an outlook file
+  $("#tab-outlook").hidden = !hasOutlook; $("#viewTabs").style.setProperty("--n", hasOutlook ? 4 : 3);
   $("#view-feedback").hidden = true; $("#fbLink").setAttribute("aria-expanded", "false");
   renderSpines();
   let v = view || state.view;
-  if (period && !["infographic", "image", "report"].includes(v)) v = "infographic";
+  if ((period && !["infographic", "image", "report", "outlook"].includes(v)) || (v === "outlook" && !hasOutlook)) v = "infographic";
   setView(v);
 }
 function renderPeriods(c){

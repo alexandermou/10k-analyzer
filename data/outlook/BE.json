@@ -1,0 +1,141 @@
+{
+ "ticker": "BE",
+ "asOf": "Dec 2, 2026",
+ "headline": "Bloom Energy has raised its 2026 outlook three times, according to the sources below. Check these figures against the company's own earnings release and 8-K.",
+ "kpis": [
+  {
+   "label": "2026 revenue guidance",
+   "value": "$4.40–4.60B",
+   "note": "About 122% growth at the midpoint. Raised three times."
+  },
+  {
+   "label": "2026 EPS guidance",
+   "value": "$3.10–3.40",
+   "note": "Per share, as reported by 24/7 Wall St."
+  },
+  {
+   "label": "Backlog, end of 2025",
+   "value": "~$20B",
+   "note": "About $6B of it is product backlog (third-party analysis)."
+  },
+  {
+   "label": "2027 consensus",
+   "value": "+59% revenue",
+   "note": "EPS up about 64% to roughly $5.35 (analyst estimates)."
+  }
+ ],
+ "series": {
+  "title": "Disclosed customer capacity, gigawatts",
+  "max": 3,
+  "items": [
+   {
+    "label": "Oracle, up to",
+    "value": 2.8,
+    "text": "2.8 GW"
+   },
+   {
+    "label": "Oracle, contracted",
+    "value": 1.2,
+    "text": "1.2 GW"
+   },
+   {
+    "label": "AEP, for Google",
+    "value": 0.702,
+    "text": "702 MW"
+   },
+   {
+    "label": "Nebius, planned",
+    "value": 0.328,
+    "text": "328 MW"
+   }
+  ],
+  "note": "Brookfield is listed as a framework worth up to $25B in one source and $5B in another, so it is not charted."
+ },
+ "views": {
+  "asOf": "Dec 2, 2026",
+  "min": 150,
+  "max": 380,
+  "span": [
+   182,
+   351
+  ],
+  "markers": [
+   {
+    "v": 182,
+    "label": "$182",
+    "sub": "Lowest target",
+    "side": "bottom"
+   },
+   {
+    "v": 220,
+    "label": "~$220",
+    "sub": "Recent share price",
+    "side": "top"
+   },
+   {
+    "v": 279,
+    "label": "$279",
+    "sub": "Average, 29 analysts",
+    "side": "bottom"
+   },
+   {
+    "v": 294,
+    "label": "$294",
+    "sub": "Average, other source",
+    "side": "top"
+   },
+   {
+    "v": 351,
+    "label": "$351",
+    "sub": "Highest target",
+    "side": "bottom"
+   }
+  ],
+  "summary": "The consensus rating is Buy in two polls, of 26 and 29 analysts. Simply Wall St's fair-value estimate is $207.",
+  "disagree": "Averages differ by source. Fair-value models sit near the share price, while analyst averages sit above it."
+ },
+ "risks": [
+  {
+   "h": "Execution",
+   "t": "Scaling manufacturing toward 2 GW a year to deliver a backlog of this size."
+  },
+  {
+   "h": "Competition",
+   "t": "Other on-site power technologies and rival solid oxide fuel cell makers."
+  },
+  {
+   "h": "Valuation",
+   "t": "The share price has risen, so much of the good news may already be reflected in it."
+  },
+  {
+   "h": "Concentration",
+   "t": "Growth leans on a few very large customer deals."
+  }
+ ],
+ "sources": [
+  {
+   "label": "24/7 Wall St., Bloom Energy 2027 bull case",
+   "url": "",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  },
+  {
+   "label": "Simply Wall St, Bloom Energy forecast",
+   "url": "",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  },
+  {
+   "label": "TipRanks and Investing.com, analyst forecasts",
+   "url": "",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  },
+  {
+   "label": "GR1D and Enki AI, data center deal summaries",
+   "url": "",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  }
+ ]
+}
