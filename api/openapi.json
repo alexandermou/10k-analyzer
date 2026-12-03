@@ -5,11 +5,11 @@
   "version": "1.0.0",
   "summary": "Figures decoded from SEC filings, as static JSON files.",
   "description": "Every figure comes from the company's own filing on SEC EDGAR, as reported. No estimates, no currency conversion. Static files: no key, no sign-up, cached by GitHub Pages; please cache on your side too. Not investment advice.",
-  "termsOfService": "https://10kdecoder.com/api-preview/#terms"
+  "termsOfService": "https://10kdecoder.com/api/#terms"
  },
  "servers": [
   {
-   "url": "https://10kdecoder.com/api-preview/v1"
+   "url": "https://10kdecoder.com/api/v1"
   }
  ],
  "paths": {

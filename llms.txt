@@ -17,6 +17,9 @@
 - [Blog: one post per filing, browse by ticker A–Z](https://10kdecoder.com/blog/)
 - [Daily progress: what we build and fix](https://10kdecoder.com/blog/progress/)
 - [Blog feed (Atom)](https://10kdecoder.com/blog/feed.xml)
+- [API: free JSON and Atom files, screener, OpenAPI spec](https://10kdecoder.com/api/)
+- [OpenAPI description](https://10kdecoder.com/api/openapi.json)
+- [Screener: headline figures and margins for every company (JSON)](https://10kdecoder.com/api/v1/screener.json)
 
 ## IPO pages
 - [ACCV](https://10kdecoder.com/ipo/ACCV.html)
