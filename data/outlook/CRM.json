@@ -88,7 +88,7 @@
     "side": "top"
    }
   ],
-  "summary": "The consensus rating is Buy in one poll of 55 analysts. Averages across aggregators run from $274 to $285.",
+  "summary": "The consensus rating is Buy in one poll of 55 analysts. Averages across the aggregators we checked run from $274 to $285.",
   "disagree": "No post-earnings share price was available, so no upside figure is shown. Several firms raised targets after the report and some had cut them before it."
  },
  "risks": [
@@ -112,13 +112,19 @@
  "sources": [
   {
    "label": "Salesforce Q3 FY27 earnings release",
-   "url": "",
+   "url": "https://www.salesforce.com/news/press-releases/2026/12/02/fy27-q3-earnings/",
    "date": "Dec 2, 2026",
    "kind": "company"
   },
   {
-   "label": "Analyst targets: StockAnalysis (S&P Global), MarketBeat, Zacks, Public.com, Investing.com",
-   "url": "",
+   "label": "StockAnalysis, analyst price targets (S&P Global data)",
+   "url": "https://stockanalysis.com/stocks/crm/forecast/",
+   "date": "Dec 2, 2026",
+   "kind": "third-party"
+  },
+  {
+   "label": "MarketBeat, analyst price targets",
+   "url": "https://www.marketbeat.com/stocks/NYSE/CRM/forecast/",
    "date": "Dec 2, 2026",
    "kind": "third-party"
   }

@@ -1,22 +1,22 @@
 {
  "ticker": "BE",
  "asOf": "Dec 2, 2026",
- "headline": "Bloom Energy has raised its 2026 outlook three times, according to the sources below. Check these figures against the company's own earnings release and 8-K.",
+ "headline": "Bloom Energy raised its 2026 outlook for the third time this year on Oct 22, 2026 (company release, filed with the SEC). Items marked third-party come from other sources.",
  "kpis": [
   {
    "label": "2026 revenue guidance",
    "value": "$4.40–4.60B",
-   "note": "About 122% growth at the midpoint. Raised three times."
+   "note": "About 122% growth at the midpoint. Raised for the third time. Company release, Oct 22, 2026."
   },
   {
-   "label": "2026 EPS guidance",
+   "label": "2026 non-GAAP EPS guidance",
    "value": "$3.10–3.40",
-   "note": "Per share, as reported by 24/7 Wall St."
+   "note": "Per share. Company release, Oct 22, 2026."
   },
   {
    "label": "Backlog, end of 2025",
    "value": "~$20B",
-   "note": "About $6B of it is product backlog (third-party analysis)."
+   "note": "About $6B of it is product backlog (third-party analysis; not in the Q3 release)."
   },
   {
    "label": "2027 consensus",
@@ -25,7 +25,7 @@
   }
  ],
  "series": {
-  "title": "Disclosed customer capacity, gigawatts",
+  "title": "Customer capacity announced, gigawatts",
   "max": 3,
   "items": [
    {
@@ -49,7 +49,7 @@
     "text": "328 MW"
    }
   ],
-  "note": "Brookfield is listed as a framework worth up to $25B in one source and $5B in another, so it is not charted."
+  "note": "Capacity from deal announcements by Bloom (Oracle), AEP (Google) and Nebius, as reported by the news sources below. Brookfield is listed as a framework worth up to $25B in one source and $5B in another, so it is not charted."
  },
  "views": {
   "asOf": "Dec 2, 2026",
@@ -114,26 +114,44 @@
  ],
  "sources": [
   {
+   "label": "Bloom Energy Q3 2026 results release (8-K exhibit)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001664703/000162828026066890/ex991_q326financialresults.htm",
+   "date": "Oct 22, 2026",
+   "kind": "sec"
+  },
+  {
+   "label": "Bloom Energy and Oracle partnership release, up to 2.8 GW",
+   "url": "https://www.barchart.com/story/news/1282560/bloom-energy-and-oracle-expand-strategic-partnership-to-deploy-up-to-2-8-gw-to-accelerate-ai-infrastructure-build-out",
+   "date": "Apr 13, 2026",
+   "kind": "company"
+  },
+  {
+   "label": "Data Center Frontier, AEP and Google 702 MW fuel-cell project",
+   "url": "https://www.datacenterfrontier.com/energy/article/55413102/aep-google-advance-4-billion-fuel-cell-project-to-power-cheyenne-data-centers",
+   "date": "Oct 2026",
+   "kind": "third-party"
+  },
+  {
+   "label": "Fierce Network, Nebius deal with Bloom (328 MW)",
+   "url": "https://www.fierce-network.com/newswire/neocloud-nebius-inks-26b-deal-bloom-energy",
+   "date": "2026",
+   "kind": "third-party"
+  },
+  {
    "label": "24/7 Wall St., Bloom Energy 2027 bull case",
-   "url": "",
+   "url": "https://247wallst.com/investing/2026/10/12/the-bloom-energy-bull-case-just-got-a-lot-more-interesting/",
+   "date": "Oct 12, 2026",
+   "kind": "third-party"
+  },
+  {
+   "label": "Simply Wall St, Bloom Energy valuation",
+   "url": "https://simplywall.st/stocks/us/capital-goods/nyse-be/bloom-energy/valuation",
    "date": "Dec 2, 2026",
    "kind": "third-party"
   },
   {
-   "label": "Simply Wall St, Bloom Energy forecast",
-   "url": "",
-   "date": "Dec 2, 2026",
-   "kind": "third-party"
-  },
-  {
-   "label": "TipRanks and Investing.com, analyst forecasts",
-   "url": "",
-   "date": "Dec 2, 2026",
-   "kind": "third-party"
-  },
-  {
-   "label": "GR1D and Enki AI, data center deal summaries",
-   "url": "",
+   "label": "TipRanks, Bloom Energy analyst forecast",
+   "url": "https://www.tipranks.com/stocks/be/forecast",
    "date": "Dec 2, 2026",
    "kind": "third-party"
   }
