@@ -1,0 +1,416 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "10KDecoder API",
+  "version": "1.0.0",
+  "summary": "Figures decoded from SEC filings, as static JSON files.",
+  "description": "Every figure comes from the company's own filing on SEC EDGAR, as reported. No estimates, no currency conversion. Static files: no key, no sign-up, cached by GitHub Pages; please cache on your side too. Not investment advice.",
+  "termsOfService": "https://10kdecoder.com/api-preview/#terms"
+ },
+ "servers": [
+  {
+   "url": "https://10kdecoder.com/api-preview/v1"
+  }
+ ],
+ "paths": {
+  "/companies.json": {
+   "get": {
+    "summary": "Directory of every company",
+    "operationId": "listCompanies",
+    "responses": {
+     "200": {
+      "description": "Companies with CIK, reporting currency, latest periods and links",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/screener.json": {
+   "get": {
+    "summary": "Headline figures and margins for every company",
+    "operationId": "screener",
+    "description": "One row per company with annual and latest-quarter figures. Filter and sort it on your side.",
+    "responses": {
+     "200": {
+      "description": "Screener rows",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "generated": {
+           "type": "string"
+          },
+          "count": {
+           "type": "integer"
+          },
+          "note": {
+           "type": "string"
+          },
+          "rows": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "ticker": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "cik": {
+              "type": "string"
+             },
+             "currency": {
+              "type": "string",
+              "description": "ISO 4217 code of the reporting currency"
+             },
+             "annual": {
+              "type": "object",
+              "properties": {
+               "fiscal_year": {
+                "type": "string"
+               },
+               "period": {
+                "type": "string"
+               },
+               "filed": {
+                "type": [
+                 "string",
+                 "null"
+                ],
+                "format": "date"
+               },
+               "revenue": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue (millions of the reporting currency)"
+               },
+               "revenue_prior": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue, same period a year earlier (millions of the reporting currency)"
+               },
+               "revenue_growth_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue growth, percent"
+               },
+               "gross_profit": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue minus cost of sales (only where reported and plausible) (millions of the reporting currency)"
+               },
+               "gross_margin_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Gross profit as percent of revenue"
+               },
+               "operating_income": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Operating income (millions of the reporting currency)"
+               },
+               "operating_margin_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Operating income as percent of revenue"
+               },
+               "net_income": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Net income (millions of the reporting currency)"
+               },
+               "net_margin_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Net income as percent of revenue"
+               }
+              }
+             },
+             "latest_quarter": {
+              "type": "object",
+              "properties": {
+               "label": {
+                "type": "string"
+               },
+               "form": {
+                "type": "string"
+               },
+               "period_end": {
+                "type": "string"
+               },
+               "filed": {
+                "type": "string",
+                "format": "date"
+               },
+               "revenue": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue (millions of the reporting currency)"
+               },
+               "revenue_prior": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue, same period a year earlier (millions of the reporting currency)"
+               },
+               "revenue_growth_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue growth, percent"
+               },
+               "gross_profit": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Revenue minus cost of sales (only where reported and plausible) (millions of the reporting currency)"
+               },
+               "gross_margin_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Gross profit as percent of revenue"
+               },
+               "operating_income": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Operating income (millions of the reporting currency)"
+               },
+               "operating_margin_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Operating income as percent of revenue"
+               },
+               "net_income": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Net income (millions of the reporting currency)"
+               },
+               "net_margin_pct": {
+                "type": [
+                 "number",
+                 "null"
+                ],
+                "description": "Net income as percent of revenue"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/company/{ticker}.json": {
+   "get": {
+    "summary": "One company: annual figures, every quarter, links",
+    "operationId": "getCompany",
+    "parameters": [
+     {
+      "name": "ticker",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "examples": [
+        "TJX"
+       ]
+      },
+      "description": "Ticker, upper case. Only pilot companies have this file today: TJX, VSTS, NVDA, CRM, BE."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Company record",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No file for this ticker yet"
+     }
+    }
+   }
+  },
+  "/feed/{ticker}.xml": {
+   "get": {
+    "summary": "Atom feed of the company's filings",
+    "operationId": "feedAtom",
+    "parameters": [
+     {
+      "name": "ticker",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "examples": [
+        "TJX"
+       ]
+      },
+      "description": "Ticker, upper case. Only pilot companies have this file today: TJX, VSTS, NVDA, CRM, BE."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Atom feed",
+      "content": {
+       "application/atom+xml": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/feed/{ticker}.json": {
+   "get": {
+    "summary": "JSON Feed of the company's filings",
+    "operationId": "feedJson",
+    "parameters": [
+     {
+      "name": "ticker",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "examples": [
+        "TJX"
+       ]
+      },
+      "description": "Ticker, upper case. Only pilot companies have this file today: TJX, VSTS, NVDA, CRM, BE."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "JSON Feed 1.1",
+      "content": {
+       "application/feed+json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "https://10kdecoder.com/data/latest.json": {
+   "get": {
+    "summary": "Latest filings and earnings releases (site-wide)",
+    "operationId": "latestFilings",
+    "servers": [
+     {
+      "url": "https://10kdecoder.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Newest first, with revenue, net income and EPS against the prior year and quarter",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "https://10kdecoder.com/data/forecast.json": {
+   "get": {
+    "summary": "Upcoming earnings dates (our forecast)",
+    "operationId": "upcomingEarnings",
+    "servers": [
+     {
+      "url": "https://10kdecoder.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Forecast: last year's earnings 8-K date plus 52 weeks",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "https://10kdecoder.com/data/ipo.json": {
+   "get": {
+    "summary": "IPOs: new listings and the SEC pipeline",
+    "operationId": "ipos",
+    "servers": [
+     {
+      "url": "https://10kdecoder.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "IPO list",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
