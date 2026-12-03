@@ -14,9 +14,6 @@
 - [Upcoming earnings dates (our forecast)](https://10kdecoder.com/#upcoming)
 - [IPOs: new listings and the SEC pipeline](https://10kdecoder.com/#ipo)
 - [FAQ](https://10kdecoder.com/#faq)
-- [Blog: one post per filing, browse by ticker A–Z](https://10kdecoder.com/blog/)
-- [Daily progress: what we build and fix](https://10kdecoder.com/blog/progress/)
-- [Blog feed (Atom)](https://10kdecoder.com/blog/feed.xml)
 
 ## IPO pages
 - [ACCV](https://10kdecoder.com/ipo/ACCV.html)
