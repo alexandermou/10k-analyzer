@@ -1155,7 +1155,18 @@ function qSummary(c, annual){
       <p class="sub">Events are the company's 8-K filings (and late-filing notices or 13D stakes) filed between the two reports, earnings releases aside. Quotes are the opening sentence of each filing's main item, as filed.</p>` : ""}
     </div></div>`;
 }
-function renderQReport(c){ $("#view-report").innerHTML = qSummary(c, LIBRARY[state.ticker]); $("#view-report").dataset.for = state.ticker + "|" + state.period; }
+/* blog: a Summary links to its own post when one exists (data/blog/index.json lists them) */
+let blogIdx = null;
+const blogSlug = c => String(c.fy || "").trim().toLowerCase().replace(/\s+/g, "-");
+function blogLink(c){
+  (blogIdx = blogIdx || fetch("data/blog/index.json").then(r => r.ok ? r.json() : {}).catch(() => ({}))).then(ix => {
+    const el = $("#view-report"); if (!el || el.querySelector(".blog-link") || !ix.posts) return;
+    const sl = blogSlug(c); if (!(ix.posts[c.ticker] || []).includes(sl)) return;
+    const box = el.querySelector(".prose"); if (!box) return;
+    box.insertAdjacentHTML("beforeend", `<p class="blog-link"><a href="${esc(ix.base)}/${c.ticker.toLowerCase()}/${sl}/">Read this as a blog post</a> · <a href="${esc(ix.base)}/${c.ticker.toLowerCase()}/">all ${esc(c.ticker)} posts</a></p>`);
+  });
+}
+function renderQReport(c){ $("#view-report").innerHTML = qSummary(c, LIBRARY[state.ticker]); $("#view-report").dataset.for = state.ticker + "|" + state.period; if (c.ticker) blogLink(c); }
 
 /* ---------------- Sankey ---------------- */
 function ribbon(x0,a0,b0,x1,a1,b1,cls){
