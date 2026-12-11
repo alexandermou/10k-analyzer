@@ -22,6 +22,7 @@
 - [Screener: headline figures and margins for every company (JSON)](https://10kdecoder.com/api/v1/screener.json)
 
 ## IPO pages
+- [ABGC](https://10kdecoder.com/ipo/ABGC.html)
 - [ACCV](https://10kdecoder.com/ipo/ACCV.html)
 - [ADRX](https://10kdecoder.com/ipo/ADRX.html)
 - [AGKO](https://10kdecoder.com/ipo/AGKO.html)
@@ -95,6 +96,7 @@
 - [HRIA](https://10kdecoder.com/ipo/HRIA.html)
 - [HYACU](https://10kdecoder.com/ipo/HYACU.html)
 - [IAM](https://10kdecoder.com/ipo/IAM.html)
+- [IMC](https://10kdecoder.com/ipo/IMC.html)
 - [ININ](https://10kdecoder.com/ipo/ININ.html)
 - [ISTL](https://10kdecoder.com/ipo/ISTL.html)
 - [ITIA](https://10kdecoder.com/ipo/ITIA.html)
