@@ -157,6 +157,7 @@
 - [RAFX](https://10kdecoder.com/ipo/RAFX.html)
 - [RGNA](https://10kdecoder.com/ipo/RGNA.html)
 - [RKAM](https://10kdecoder.com/ipo/RKAM.html)
+- [RNAB](https://10kdecoder.com/ipo/RNAB.html)
 - [RRCK](https://10kdecoder.com/ipo/RRCK.html)
 - [RTSN](https://10kdecoder.com/ipo/RTSN.html)
 - [RZAI](https://10kdecoder.com/ipo/RZAI.html)
